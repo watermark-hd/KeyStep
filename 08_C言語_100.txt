@@ -1,0 +1,100 @@
+#include <stdio.h>	printf や fopen など、画面とファイルの入出力の機能を読み込む（< > は標準のヘッダ）
+#include <stdlib.h>	malloc・free・exit・atoi など、よく使う基本の機能を読み込む
+#include <string.h>	strlen・strcmp・memcpy など、文字列とメモリを扱う機能を読み込む
+#include <stdint.h>	uint32_t のように大きさ（ビット数）が決まった整数の型を読み込む
+#include <stdbool.h>	bool 型と true・false を使えるようにする
+#include "user.h"	自分で作ったヘッダ user.h を読み込む（" " は今のフォルダから探す）
+#define MAX_NAME 64	MAX_NAME を64と決める。コンパイル前に、書いた場所がすべて64に置き換わる
+#define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))	配列全体の大きさを1要素の大きさで割り、要素数を求めるマクロ
+int main(int argc, char *argv[])	プログラムの入口。argc は引数の数、argv は引数の文字列の配列（argv[0] はプログラム名）
+return 0;	main から0を返す。呼び出したシェルに「正常に終わった」と伝わる
+return EXIT_FAILURE;	失敗したことを返す（EXIT_FAILURE は stdlib.h で定義された値。多くは1）
+printf("Hello, %s!\n", "yamada");	%s の場所に文字列を埋め込んで表示する（\n で改行。自動では改行しない）
+printf("%d items\n", count);	%d の場所に整数を埋め込んで表示する
+printf("%.2f\n", average);	小数を小数第2位まで表示する（%f：小数、.2：桁数）
+printf("%5d | %-10s |\n", id, name);	整数を5文字分の幅で右寄せ、名前を10文字分で左寄せ（-）にして表をそろえる
+fprintf(stderr, "error: cannot open %s\n", path);	エラーの出力（stderr）にメッセージを出す。通常の出力とは別に扱われる
+puts("done");	文字列を表示して改行する（printf と違い % の書式は使えない）
+scanf("%d", &age);	キーボードから整数を読んで age に入れる（& で変数の場所を渡す）
+if (fgets(line, sizeof(line), stdin) == NULL)	1行を line に読む（配列の大きさを超えない）。NULL なら入力の終わり
+line[strcspn(line, "\n")] = '\0';	fgets で読んだ末尾の改行を探し、文字列の終わりの印 '\0' に置き換える
+int scores[5] = {0};	5個の整数を入れる配列を作り、すべて0にする（scores[0] から scores[4] まで）
+char name[64] = "tanaka";	64バイトの文字の配列に "tanaka" を入れる（最後に '\0' が付くので63文字まで）
+const char *message = "saved";	書き換えない文字列 "saved" の場所を指すポインタ
+unsigned int flags = 0;	負の数を持たない（unsigned）整数。ビットを印として使うときによく使う
+uint32_t crc = 0xFFFFFFFFu;	必ず32ビットの符号なし整数（0x は16進数、u は符号なしの印）
+size_t len = strlen(name);	文字列の長さ（'\0' の前までのバイト数）を求める。"tanaka" なら6
+for (int i = 0; i < n; i++) {	i を0から n-1 まで1ずつ増やしながら繰り返す（初期化; 条件; 毎回の処理）
+for (size_t i = 0; i < ARRAY_SIZE(scores); i++) {	配列 scores の要素の数だけ繰り返す
+while ((c = getchar()) != EOF) {	1文字読んで c に入れ、入力の終わり（EOF）でなければ繰り返す
+do {	先に1回実行してから条件を調べる繰り返し（最後は } while (条件); で閉じる）
+} while (retry < 3);	retry が3未満なら do の最初に戻る（最後の ; を忘れない）
+if (x > 0 && y > 0) {	x と y の両方が正のとき（&& は「かつ」、|| は「または」）
+} else if (x == 0) {	前の if に当てはまらず、x が0のとき（== は比べる、= は代入）
+switch (command) {	command の値によって、合う case へ処理を分ける
+case 'q':	command が文字 'q' のとき（文字は ' ' 、文字列は " " で囲む）
+break;	switch や繰り返しをここで抜ける（case の最後に書かないと次の case も実行される）
+continue;	繰り返しの残りを飛ばして、次の回へ進む
+int max = (a > b) ? a : b;	a が b より大きければ a、そうでなければ b を max に入れる（三項演算子）
+int add(int a, int b)	整数 a と b を受け取り、整数を返す関数 add の定義（次の { } に中身を書く）
+static int counter = 0;	関数の外に書くとこのファイルの中だけで使える変数になる（他のファイルから見えない）
+void swap(int *a, int *b)	2つの変数の場所（ポインタ）を受け取り、値を入れ替える関数（void：何も返さない）
+int tmp = *a;	ポインタ a が指す先の値を取り出して tmp に入れる（* は「指す先」）
+*b = tmp;	ポインタ b が指す先に tmp の値を書き込む（呼び出し元の変数が変わる）
+int *p = &age;	変数 age の場所（アドレス、& で取り出す）をポインタ p に入れる
+user->age = 30;	構造体を指すポインタ user の age に30を入れる（(*user).age と同じ意味）
+struct user { char name[64]; int age; };	名前と年齢をひとまとめにした構造体 user を定義する（最後の ; を忘れない）
+typedef struct user User;	struct user に User という短い別名を付ける
+typedef enum { RED, GREEN, BLUE } Color;	名前の付いた定数（RED=0, GREEN=1, BLUE=2）の型 Color を作る
+struct user u = { .name = "yamada", .age = 30 };	メンバの名前を指定して初期化する（順番を気にしなくてよい）
+char *buf = malloc(size);	size バイトのメモリを借りる。使い終わったら free で返す
+if (buf == NULL) {	メモリを借りられなかった（NULL が返った）かを調べる。必ず確かめる
+int *ids = calloc(n, sizeof(int));	int を n 個入れるメモリを借り、すべて0にする
+tmp = realloc(ids, new_n * sizeof(*ids));	借りたメモリの大きさを変える。失敗に備えて別の変数で受ける
+free(buf);	malloc で借りたメモリを返す（返した後に buf を使ってはいけない）
+memset(buffer, 0, sizeof(buffer));	配列 buffer の全バイトを0で埋める
+memcpy(dest, src, n);	src から dest へ n バイトをそのまま写す
+strncpy(dest, src, sizeof(dest) - 1);	長さを制限して文字列を写す（はみ出しを防ぐが、'\0' は自分で付ける）
+snprintf(path, sizeof(path), "/home/%s/%s", user, file);	/home/yamada/memo.txt のような文字列を、大きさを超えないように組み立てる
+if (strcmp(cmd, "quit") == 0) {	文字列 cmd が "quit" と同じか比べる（同じなら0。== では比べられない）
+if (strncmp(line, "GET ", 4) == 0) {	line の先頭4文字が "GET " と同じか比べる
+char *slash = strrchr(path, '/');	path の中で最後の / の場所を探す（ファイル名の始まりがわかる。なければ NULL）
+char *found = strstr(log_line, "ERROR");	文字列の中から "ERROR" を探し、見つかった場所を返す（なければ NULL）
+char *token = strtok(line, ",");	カンマで区切った最初の部分を取り出す（2つ目からは strtok(NULL, ",")）
+int n = atoi(argv[1]);	1つ目の引数の文字列を整数に変換する（変換できないときは0になり区別できない）
+long value = strtol(str, &end, 10);	10進数として整数に変換する。end に変換が止まった場所が入るので誤りがわかる
+double rate = strtod(str, NULL);	文字列を小数（double）に変換する
+FILE *fp = fopen("/home/yamada/data.csv", "r");	ファイルを読み込み用（"r"）に開く。以後 fp を使って読む
+FILE *out = fopen("report.txt", "w");	書き込み用（"w"）に開く。すでにあれば中身は消える（追記は "a"）
+if (fp == NULL) { perror("fopen"); return 1; }	開けなければ理由（No such file など）を表示して終了する
+while (fgets(line, sizeof(line), fp) != NULL) {	ファイルから1行ずつ読み、終わり（NULL）まで繰り返す
+fprintf(out, "%d,%s\n", id, name);	ファイル out に「1,yamada」のような1行を書き込む
+size_t n = fread(buf, 1, sizeof(buf), fp);	1バイト単位で buf の大きさまでまとめて読む。実際に読めた数が返る
+fwrite(buf, 1, n, out);	buf から n バイトをまとめてファイルに書き込む
+fseek(fp, 0, SEEK_END);	読み書きする位置をファイルの末尾（SEEK_END）から0バイトの場所へ移す
+long size = ftell(fp);	今の位置を取り出す。末尾に移した後ならファイルの大きさになる
+fclose(fp);	開いたファイルを閉じる（書き込んだ内容が確実に保存される）
+qsort(scores, n, sizeof(int), compare);	配列を並べ替える（配列, 要素数, 1要素の大きさ, 比べる関数）
+int compare(const void *a, const void *b)	qsort に渡す比べる関数。負・0・正で a と b の順番を伝える
+return *(const int *)a - *(const int *)b;	void * を int * に変えて値を取り出し、差を返す（小さい順になる）
+if (flags & FLAG_VERBOSE) {	flags の中で FLAG_VERBOSE のビットが立っているか調べる（& はビットごとの「かつ」）
+flags |= FLAG_DEBUG;	FLAG_DEBUG のビットを立てる（|= は「または」をして代入）
+flags &= ~FLAG_DEBUG;	FLAG_DEBUG のビットだけを下ろす（~ はビットを反転）
+unsigned int high = value >> 8;	右に8ビットずらして上位の部分を取り出す（256で割るのと同じ）
+assert(user != NULL);	条件が成り立たなければ、その場所を表示してプログラムを止める（開発中の確認用）
+#ifndef USER_H	USER_H がまだ定義されていなければ、#endif までを読む（ヘッダの二重読み込みを防ぐ）
+#define USER_H	USER_H を定義する。2回目に読み込まれたときは #ifndef で飛ばされる
+#endif	#ifndef や #ifdef で始めた範囲の終わり
+#ifdef DEBUG	DEBUG が定義されているときだけ #endif までを使う（gcc -DDEBUG で定義できる）
+extern int verbose;	別のファイルで定義された変数 verbose を、このファイルでも使うと宣言する
+const int *p = scores;	指す先の値を書き換えられないポインタ（*p = 1 はエラーになる）
+char **names = malloc(count * sizeof(char *));	文字列（char *）を count 個並べる配列のためのメモリを借りる
+void (*callback)(int) = on_event;	int を受け取る関数を指すポインタ。callback(1) で on_event(1) が呼ばれる
+exit(EXIT_SUCCESS);	どの関数の中からでもプログラムを正常終了する
+srand((unsigned)time(NULL));	今の時刻を乱数の種にする（毎回違う乱数になる。最初に1回だけ）
+int dice = rand() % 6 + 1;	乱数を6で割った余り（0〜5）に1を足して、1から6の数にする
+time_t now = time(NULL);	今の時刻を1970年からの秒数で取り出す（#include <time.h> が必要）
+gcc -Wall -O2 -o hello main.c	main.c をコンパイルして hello を作る（-Wall：警告を全部出す、-O2：最適化）
+gcc -g -fsanitize=address -o hello main.c	メモリの使い方の誤りを実行時に見つけられるように作る（-g：デバッグ情報）
+./hello yamada	今のフォルダの hello を、引数 yamada を付けて実行する（argv[1] が "yamada" になる）
+if (argc < 2) { fprintf(stderr, "usage: %s name\n", argv[0]); return 1; }	引数が足りなければ使い方を表示して終了する

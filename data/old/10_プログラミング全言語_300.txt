@@ -1,0 +1,300 @@
+print(f"Total: {total}")	f文字列で変数の値を埋め込んで表示する
+name = input("Name: ")	キーボードから入力を受け取る
+age = int(input("Age: "))	入力を整数に変換して受け取る
+if score >= 80:	scoreが80以上かどうかで分岐する
+elif score >= 60:	前の条件に当てはまらず60以上の場合
+for i in range(1, 11):	1から10まで繰り返す
+for i, item in enumerate(items):	番号と要素を同時に取り出して繰り返す
+for name, score in zip(names, scores):	2つのリストを組にして繰り返す
+for key, value in config.items():	辞書のキーと値を取り出して繰り返す
+while retries < 3:	3回未満のあいだ繰り返す
+squares = [x * x for x in range(10)]	内包表記で2乗のリストを作る
+evens = [n for n in numbers if n % 2 == 0]	偶数だけを取り出したリストを作る
+lengths = {word: len(word) for word in words}	単語と長さの辞書を作る
+unique = sorted(set(tags))	重複を除いて並べ替える
+users.sort(key=lambda u: u["age"])	辞書のリストを年齢順に並べ替える
+top3 = sorted(scores, reverse=True)[:3]	大きい順に上位3件を取り出す
+total = sum(prices)	リストの合計を求める
+average = sum(values) / len(values)	平均値を求める
+longest = max(words, key=len)	最も長い単語を取り出す
+text = ", ".join(names)	リストをカンマ区切りの文字列にする
+parts = line.strip().split(",")	前後の空白を除きカンマで分割する
+nums = list(map(int, line.split()))	空白区切りの数字を整数のリストにする
+if "error" in message.lower():	大文字小文字を無視して文字列を含むか調べる
+title = filename.replace("_", " ").title()	記号を空白にして単語の先頭を大文字にする
+if path.endswith(".csv"):	拡張子がcsvかどうか調べる
+padded = str(number).zfill(5)	数字を0埋めで5桁にする
+price_text = f"{price:,}"	3桁ごとにカンマを入れる
+ratio_text = f"{ratio:.1%}"	割合を小数1桁のパーセントで表す
+with open("data.txt", encoding="utf-8") as f:	文字コードを指定してファイルを開く
+lines = f.read().splitlines()	ファイル全体を行のリストにする
+for line in f:	ファイルを1行ずつ読む
+with open("out.txt", "w", encoding="utf-8") as f:	書き込み用にファイルを開く
+f.write(f"{name},{score}\n")	1行分の文字列を書き込む
+with open("log.txt", "a", encoding="utf-8") as f:	追記用にファイルを開く
+from pathlib import Path	パス操作のためのPathを読み込む
+for p in Path("logs").glob("*.log"):	フォルダ内のlogファイルを1つずつ処理する
+Path("output").mkdir(parents=True, exist_ok=True)	フォルダがなければ途中も含めて作る
+text = Path("README.md").read_text(encoding="utf-8")	ファイルの内容を一度に読み込む
+if Path("config.json").exists():	ファイルが存在するか調べる
+import csv	CSVを扱うモジュールを読み込む
+reader = csv.DictReader(f)	見出し行をキーにしてCSVを読む
+writer = csv.writer(f)	CSVの書き込み用オブジェクトを作る
+writer.writerow(["id", "name", "email"])	CSVに1行書き込む
+import json	JSONを扱うモジュールを読み込む
+data = json.load(f)	ファイルからJSONを読み込む
+json.dump(data, f, ensure_ascii=False, indent=2)	日本語をそのまま整形してJSONを書き出す
+payload = json.dumps(item)	辞書をJSON文字列に変換する
+value = config.get("timeout", 30)	キーがなければ既定値30を使う
+config.setdefault("retries", 3)	キーがなければ値を設定する
+del cache[key]	辞書から項目を削除する
+from collections import Counter	数を数えるCounterを読み込む
+most_common = Counter(words).most_common(5)	出現回数の多い上位5件を求める
+from collections import defaultdict	既定値付きの辞書を読み込む
+groups = defaultdict(list)	値が自動で空リストになる辞書を作る
+def add(a, b):	2つの引数を受け取る関数を定義する
+def greet(name="guest"):	引数に既定値がある関数を定義する
+def total(*numbers):	いくつでも引数を受け取る関数を定義する
+def connect(**options):	キーワード引数をまとめて受け取る関数を定義する
+def area(width: float, height: float) -> float:	型ヒント付きの関数を定義する
+class User:	Userクラスを定義する
+def __init__(self, name, email):	オブジェクトを作るときの初期化処理
+self.name = name	インスタンスに名前を保存する
+def __str__(self):	printしたときの表示を定義する
+from dataclasses import dataclass	データクラスを読み込む
+@dataclass	データを入れるクラスを簡単に作る
+try:	例外が起きるかもしれない処理を始める
+except FileNotFoundError:	ファイルがないときの処理
+except ValueError as e:	値が不正なときに例外を受け取る
+finally:	成功しても失敗しても最後に行う処理
+raise ValueError("invalid id")	例外を発生させる
+import os	OSの機能を使うモジュールを読み込む
+api_key = os.environ.get("API_KEY")	環境変数を読み取る
+files = os.listdir(".")	今のフォルダのファイル一覧を取得する
+import sys	実行環境の情報を扱うモジュールを読み込む
+sys.exit(1)	エラーとしてプログラムを終了する
+args = sys.argv[1:]	コマンドライン引数を取得する
+import argparse	コマンドライン引数を解析するモジュールを読み込む
+parser.add_argument("--count", type=int, default=1)	数値のオプションを追加する
+from datetime import datetime, timedelta	日時を扱うクラスを読み込む
+now = datetime.now()	現在の日時を取得する
+stamp = now.strftime("%Y-%m-%d %H:%M")	日時を文字列に変換する
+tomorrow = datetime.now() + timedelta(days=1)	明日の同じ時刻を求める
+import re	正規表現を使うモジュールを読み込む
+match = re.search(r"\d{3}-\d{4}", text)	郵便番号の形の文字列を探す
+emails = re.findall(r"[\w.]+@[\w.]+", text)	メールアドレスをすべて取り出す
+import random	乱数を扱うモジュールを読み込む
+choice = random.choice(questions)	リストからランダムに1つ選ぶ
+random.shuffle(cards)	リストの順番をランダムに並べ替える
+import subprocess	外部コマンドを実行するモジュールを読み込む
+result = subprocess.run(["ls", "-l"], capture_output=True, text=True)	コマンドを実行して出力を受け取る
+import sqlite3	SQLiteを使うモジュールを読み込む
+conn = sqlite3.connect("app.db")	データベースファイルに接続する
+cur.execute("SELECT * FROM users WHERE id = ?", (user_id,))	値を安全に埋め込んで検索する
+conn.commit()	変更をデータベースに確定する
+import requests	HTTP通信のライブラリを読み込む
+response = requests.get(url, timeout=10)	タイムアウト付きでWebページを取得する
+response.raise_for_status()	通信エラーなら例外を発生させる
+import logging	ログを出力するモジュールを読み込む
+logging.basicConfig(level=logging.INFO)	INFO以上のログを出すように設定する
+if __name__ == "__main__":	直接実行されたときだけ処理する
+const items = [];	空の配列を定数として宣言する
+let count = 0;	値を変更できる変数を宣言する
+console.log(`Total: ${total}`);	テンプレート文字列で値を埋め込んで表示する
+console.error("Failed to load", error);	エラーとしてログを出す
+if (user && user.isAdmin) {	ユーザーが存在し管理者かを調べる
+const name = user?.profile?.name ?? "guest";	途中がなくても安全に取り出し既定値を使う
+const label = count > 0 ? "has items" : "empty";	条件で値を切り替える
+for (const item of items) {	配列の要素を1つずつ取り出す
+for (const [key, value] of Object.entries(obj)) {	オブジェクトのキーと値を繰り返す
+items.forEach((item, index) => console.log(index, item));	番号付きで要素を表示する
+const doubled = numbers.map((n) => n * 2);	各要素を2倍した配列を作る
+const active = users.filter((u) => u.active);	条件に合う要素だけを取り出す
+const total = prices.reduce((sum, p) => sum + p, 0);	配列の合計を求める
+const found = users.find((u) => u.id === id);	条件に合う最初の要素を探す
+const index = list.findIndex((x) => x.done);	条件に合う最初の位置を探す
+const hasError = results.some((r) => !r.ok);	1つでも条件に合うか調べる
+const allDone = tasks.every((t) => t.done);	すべてが条件に合うか調べる
+if (tags.includes("urgent")) {	配列に値が含まれるか調べる
+users.sort((a, b) => a.age - b.age);	年齢の小さい順に並べ替える
+const sorted = [...names].sort();	元の配列を変えずに並べ替える
+const merged = [...listA, ...listB];	2つの配列をつなげる
+const copy = { ...settings, theme: "dark" };	オブジェクトをコピーして一部を変える
+const { id, name, email } = user;	オブジェクトから必要な値を取り出す
+const [first, ...rest] = queue;	先頭とそれ以外に分ける
+const unique = [...new Set(tags)];	重複を除いた配列を作る
+const keys = Object.keys(config);	オブジェクトのキー一覧を取得する
+const text = words.join(", ");	配列をカンマ区切りの文字列にする
+const parts = line.trim().split(",");	前後の空白を除きカンマで分割する
+const slug = title.toLowerCase().replaceAll(" ", "-");	タイトルをURL用の文字列にする
+const padded = String(num).padStart(3, "0");	数字を0埋めで3桁にする
+const price = Number(input.value);	入力値を数値に変換する
+const id = parseInt(params.get("id"), 10);	URLのパラメータを整数に変換する
+const formatted = amount.toLocaleString("ja-JP");	数値を3桁区切りにする
+const rounded = Math.round(value * 100) / 100;	小数第2位までに丸める
+const dice = Math.floor(Math.random() * 6) + 1;	1から6のランダムな整数を作る
+function add(a, b) {	2つの引数を受け取る関数を定義する
+const greet = (name = "guest") => `Hello, ${name}`;	既定値付きのアロー関数を定義する
+function sum(...numbers) {	いくつでも引数を受け取る関数を定義する
+export default function App() {	既定のエクスポートとして関数を公開する
+export const API_URL = "https://api.example.com";	定数を他のファイルに公開する
+import { useState, useEffect } from "react";	Reactのフックを読み込む
+import fs from "node:fs/promises";	Node.jsのファイル操作を読み込む
+const data = JSON.parse(text);	JSON文字列をオブジェクトに変換する
+const body = JSON.stringify(payload, null, 2);	オブジェクトを整形したJSON文字列にする
+const res = await fetch("/api/users");	APIからデータを取得する
+if (!res.ok) throw new Error(`HTTP ${res.status}`);	通信が失敗したらエラーにする
+const users = await res.json();	レスポンスをJSONとして読み取る
+await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body });	JSONをPOSTで送る
+async function loadUsers() {	非同期関数を定義する
+try {	エラーが起きるかもしれない処理を始める
+} catch (error) {	エラーを受け取って処理する
+} finally {	成功しても失敗しても最後に行う処理
+const [a, b] = await Promise.all([fetchA(), fetchB()]);	2つの処理を同時に実行して待つ
+await new Promise((resolve) => setTimeout(resolve, 1000));	1秒待つ
+setTimeout(() => showMessage(), 3000);	3秒後に処理を実行する
+const timer = setInterval(update, 1000);	1秒ごとに処理を繰り返す
+clearInterval(timer);	繰り返し処理を止める
+const button = document.querySelector("#submit");	IDで要素を取得する
+const rows = document.querySelectorAll(".row");	クラスで要素をまとめて取得する
+button.addEventListener("click", handleClick);	クリックされたときの処理を登録する
+form.addEventListener("submit", (e) => e.preventDefault());	フォーム送信の既定動作を止める
+input.addEventListener("input", (e) => setQuery(e.target.value));	入力のたびに値を受け取る
+title.textContent = "Saved";	要素の文字を書き換える
+menu.classList.toggle("open");	クラスの付け外しを切り替える
+element.style.display = "none";	要素を非表示にする
+const li = document.createElement("li");	新しいli要素を作る
+list.appendChild(li);	要素をリストの末尾に追加する
+link.setAttribute("href", url);	属性の値を設定する
+const value = input.value.trim();	入力欄の値を空白を除いて取得する
+localStorage.setItem("theme", "dark");	ブラウザに設定を保存する
+const theme = localStorage.getItem("theme") ?? "light";	保存した設定を読み込む
+const params = new URLSearchParams(location.search);	URLのクエリを解析する
+window.scrollTo({ top: 0, behavior: "smooth" });	ページの先頭へなめらかに移動する
+const now = new Date();	現在の日時を取得する
+const today = now.toISOString().slice(0, 10);	今日の日付をYYYY-MM-DDにする（UTC）
+const elapsed = Date.now() - start;	経過時間をミリ秒で求める
+class User {	Userクラスを定義する
+constructor(name, email) {	オブジェクトを作るときの初期化処理
+this.name = name;	インスタンスに名前を保存する
+class Admin extends User {	Userを継承したクラスを定義する
+static create(data) {	クラスから直接呼べるメソッドを定義する
+const [count, setCount] = useState(0);	Reactで状態を持つ
+useEffect(() => { loadUsers(); }, []);	最初の表示時に1回だけ実行する
+return <button onClick={() => setCount(count + 1)}>{count}</button>;	クリックで数が増えるボタンを返す
+{items.map((item) => <li key={item.id}>{item.name}</li>)}	配列をリスト要素に変換して表示する
+const express = require("express");	Expressを読み込む（CommonJS）
+app.get("/api/items", (req, res) => res.json(items));	GETで一覧をJSONで返す
+app.listen(3000, () => console.log("listening on 3000"));	3000番ポートでサーバーを起動する
+const text = await fs.readFile("data.txt", "utf8");	ファイルを文字列として読む
+await fs.writeFile("out.json", JSON.stringify(data));	ファイルに書き込む
+const port = process.env.PORT || 3000;	環境変数からポート番号を読む
+process.exit(1);	エラーとしてプログラムを終了する
+if (typeof value === "string") {	値が文字列か調べる
+if (Array.isArray(data)) {	値が配列か調べる
+const isEmpty = Object.keys(obj).length === 0;	オブジェクトが空か調べる
+const re = /^[\w.-]+@[\w.-]+\.\w+$/;	メールアドレスの形を表す正規表現
+if (!re.test(email)) return false;	形式に合わなければfalseを返す
+switch (action.type) {	値によって処理を分ける
+case "add":	値がaddのときの処理
+default:	どれにも当てはまらないときの処理
+#include <stdio.h>	標準入出力の機能を読み込む
+#include <stdlib.h>	メモリ確保などの機能を読み込む
+#include <string.h>	文字列操作の機能を読み込む
+#include <stdint.h>	大きさの決まった整数型を読み込む
+#include <stdbool.h>	bool型を使えるようにする
+#include <assert.h>	assertを使えるようにする
+#include "config.h"	自分で作ったヘッダを読み込む
+#define MAX_LEN 256	定数MAX_LENを256と定義する
+#define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))	配列の要素数を求めるマクロ
+int main(int argc, char *argv[])	コマンドライン引数を受け取るmain関数
+return 0;	正常終了を返す
+return EXIT_FAILURE;	異常終了を返す
+printf("Hello, world!\n");	文字列を表示して改行する
+printf("%d items\n", count);	整数を埋め込んで表示する
+printf("%.2f\n", average);	小数第2位まで表示する
+printf("%s: %d\n", name, score);	文字列と整数を表示する
+printf("%5d|%-10s|\n", id, name);	幅をそろえて表示する
+fprintf(stderr, "error: %s\n", msg);	エラー出力にメッセージを出す
+puts("done");	文字列を改行付きで表示する
+scanf("%d", &n);	キーボードから整数を読み込む
+if (fgets(line, sizeof(line), stdin) == NULL)	1行読み込み、入力の終わりか判定する
+line[strcspn(line, "\n")] = '\0';	末尾の改行を取り除く
+int numbers[10] = {0};	10個の整数配列を0で初期化する
+char name[64];	64バイトの文字配列を宣言する
+const char *message = "ok";	文字列定数を指すポインタを宣言する
+unsigned int flags = 0;	符号なし整数を宣言する
+uint32_t crc = 0xFFFFFFFFu;	32ビットの符号なし整数を宣言する
+size_t len = strlen(text);	文字列の長さを求める
+for (int i = 0; i < n; i++) {	0からn-1まで繰り返す
+for (size_t i = 0; i < ARRAY_SIZE(values); i++) {	配列の要素数だけ繰り返す
+while ((c = getchar()) != EOF) {	入力が終わるまで1文字ずつ読む
+do {	少なくとも1回は実行する繰り返し
+} while (retry < 3);	条件を満たすあいだ繰り返す
+if (x > 0 && y > 0) {	両方が正のときに処理する
+} else if (x == 0) {	前の条件に当てはまらずxが0のとき
+switch (command) {	値によって処理を分ける
+case 'q':	値がqのときの処理
+break;	繰り返しやswitchを抜ける
+continue;	繰り返しの次の回へ進む
+int max = (a > b) ? a : b;	大きい方の値を選ぶ
+int add(int a, int b)	2つの整数を足す関数の定義
+static int counter = 0;	このファイル内だけで使う変数
+void swap(int *a, int *b)	ポインタで2つの値を入れ替える関数
+int tmp = *a;	ポインタが指す値を取り出す
+*b = tmp;	ポインタが指す先に値を書き込む
+int *p = &value;	変数のアドレスをポインタに入れる
+node->next = NULL;	構造体ポインタのメンバに値を入れる
+struct point { int x; int y; };	座標を表す構造体を定義する
+typedef struct node Node;	構造体に短い別名を付ける
+typedef enum { RED, GREEN, BLUE } Color;	列挙型を定義する
+struct point pt = { .x = 10, .y = 20 };	メンバ名を指定して初期化する
+char *buf = malloc(size);	メモリを確保する
+if (buf == NULL) {	メモリ確保に失敗したか調べる
+int *list = calloc(n, sizeof(int));	0で初期化したメモリを確保する
+tmp = realloc(list, new_size * sizeof(*list));	確保したメモリの大きさを変える
+free(buf);	確保したメモリを解放する
+memset(buffer, 0, sizeof(buffer));	配列を0で埋める
+memcpy(dest, src, n);	nバイトをコピーする
+strncpy(dest, src, sizeof(dest) - 1);	長さを制限して文字列をコピーする
+snprintf(path, sizeof(path), "%s/%s", dir, name);	安全に文字列を組み立てる
+if (strcmp(cmd, "quit") == 0) {	文字列が等しいか比べる
+if (strncmp(line, "GET ", 4) == 0) {	先頭4文字が一致するか比べる
+char *pos = strchr(path, '/');	最初の/の位置を探す
+char *found = strstr(text, "error");	文字列の中からerrorを探す
+char *token = strtok(line, ",");	カンマで区切って最初の部分を取り出す
+int n = atoi(argv[1]);	引数の文字列を整数に変換する
+long value = strtol(str, &end, 10);	文字列を10進数の整数に変換する
+double d = strtod(str, NULL);	文字列を小数に変換する
+FILE *fp = fopen("data.txt", "r");	読み込み用にファイルを開く
+FILE *out = fopen("out.txt", "w");	書き込み用にファイルを開く
+if (fp == NULL) { perror("fopen"); return 1; }	開けなければ理由を表示して終了する
+while (fgets(line, sizeof(line), fp) != NULL) {	ファイルを1行ずつ読む
+fprintf(out, "%d,%s\n", id, name);	ファイルに1行書き込む
+size_t n = fread(buf, 1, sizeof(buf), fp);	ファイルからまとめて読み込む
+fwrite(buf, 1, n, out);	ファイルにまとめて書き込む
+fseek(fp, 0, SEEK_END);	ファイルの末尾に移動する
+long size = ftell(fp);	現在位置（ファイルサイズ）を取得する
+fclose(fp);	ファイルを閉じる
+qsort(values, n, sizeof(int), compare);	配列を並べ替える
+int compare(const void *a, const void *b)	qsortで使う比較関数
+return *(const int *)a - *(const int *)b;	2つの整数の大小を返す
+if (flags & FLAG_VERBOSE) {	フラグのビットが立っているか調べる
+flags |= FLAG_DEBUG;	フラグのビットを立てる
+flags &= ~FLAG_DEBUG;	フラグのビットを下ろす
+unsigned int high = value >> 8;	右に8ビットずらす
+assert(ptr != NULL);	条件が成り立たなければ止める
+#ifndef CONFIG_H	ヘッダの二重読み込みを防ぐ（開始）
+#endif	条件付きコンパイルの終わり
+#ifdef DEBUG	DEBUGが定義されているときだけ有効にする
+extern int verbose;	別のファイルで定義された変数を使う
+const int *ptr = values;	指す先を変更できないポインタ
+char **lines = malloc(count * sizeof(char *));	文字列ポインタの配列を確保する
+void (*callback)(int) = on_event;	関数ポインタを宣言する
+exit(EXIT_SUCCESS);	プログラムを正常終了する
+srand((unsigned)time(NULL));	乱数の種を現在時刻で初期化する
+int dice = rand() % 6 + 1;	1から6の乱数を作る
+time_t now = time(NULL);	現在時刻を取得する
+gcc -Wall -O2 -o app main.c	警告を有効にして最適化しコンパイルする
+gcc -g -fsanitize=address main.c	メモリの誤りを検出できるようにビルドする
+if (argc < 2) { fprintf(stderr, "usage: %s file\n", argv[0]); return 1; }	引数が足りなければ使い方を表示して終了する

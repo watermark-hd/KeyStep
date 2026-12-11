@@ -1,0 +1,100 @@
+sqlite3 app.db	データベースファイルを開く（なければ作る）
+.tables	テーブルの一覧を表示する
+.schema users	usersテーブルの定義を表示する
+.headers on	検索結果に列名を表示する
+.mode column	結果を列をそろえて表示する
+.mode box	結果を罫線付きの表で表示する
+.mode csv	結果をCSV形式で表示する
+.import --csv users.csv users	CSVファイルをテーブルに取り込む
+.output result.csv	結果の出力先をファイルにする
+.output stdout	出力先を画面に戻す
+.read schema.sql	SQLファイルを読み込んで実行する
+.dump	データベース全体をSQLとして書き出す
+.backup backup.db	データベースをバックアップする
+.databases	開いているデータベースを表示する
+.indexes users	usersのインデックスを表示する
+.timer on	SQLの実行時間を表示する
+.quit	sqlite3を終了する
+.help	使えるコマンドの一覧を表示する
+sqlite3 app.db ".tables"	コマンドを1つだけ実行する
+sqlite3 -header -csv app.db "SELECT * FROM users;" > users.csv	検索結果をCSVファイルに書き出す
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE);	usersテーブルを作る
+CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);	なければ日時付きのlogsテーブルを作る
+CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id), total INTEGER);	usersを参照する注文テーブルを作る
+ALTER TABLE users ADD COLUMN age INTEGER;	usersに年齢の列を追加する
+ALTER TABLE users RENAME COLUMN name TO full_name;	列の名前を変える
+ALTER TABLE logs RENAME TO app_logs;	テーブルの名前を変える
+DROP TABLE IF EXISTS temp_data;	テーブルがあれば削除する
+CREATE INDEX idx_users_email ON users(email);	メールアドレスでの検索を速くする
+CREATE UNIQUE INDEX idx_orders_code ON orders(code);	重複を許さないインデックスを作る
+CREATE VIEW active_users AS SELECT * FROM users WHERE active = 1;	有効なユーザーだけのビューを作る
+INSERT INTO users (name, email) VALUES ('Sato', 'sato@example.com');	1件追加する
+INSERT INTO users (name, email) VALUES ('Ito', 'ito@example.com'), ('Kato', 'kato@example.com');	複数件をまとめて追加する
+INSERT OR IGNORE INTO tags (name) VALUES ('python');	重複していれば何もしない
+INSERT OR REPLACE INTO settings (key, value) VALUES ('theme', 'dark');	あれば置き換え、なければ追加する
+INSERT INTO settings (key, value) VALUES ('lang', 'ja') ON CONFLICT(key) DO UPDATE SET value = excluded.value;	重複したら値を更新する（UPSERT）
+INSERT INTO archive SELECT * FROM logs WHERE created_at < '2026-01-01';	古いログを別のテーブルに写す
+SELECT * FROM users;	すべての列と行を取得する
+SELECT name, email FROM users;	名前とメールだけを取得する
+SELECT * FROM users WHERE id = 1;	idが1の行を取得する
+SELECT * FROM users WHERE age >= 20 AND active = 1;	20歳以上で有効なユーザーを取得する
+SELECT * FROM users WHERE name LIKE 'S%';	名前がSで始まる行を取得する
+SELECT * FROM users WHERE email LIKE '%@example.com';	特定のドメインのメールを持つ行を取得する
+SELECT * FROM orders WHERE status IN ('paid', 'shipped');	いずれかの状態の注文を取得する
+SELECT * FROM orders WHERE total BETWEEN 1000 AND 5000;	金額が範囲内の注文を取得する
+SELECT * FROM users WHERE deleted_at IS NULL;	削除されていない行を取得する
+SELECT * FROM users ORDER BY created_at DESC;	新しい順に並べて取得する
+SELECT * FROM products ORDER BY price ASC, name;	価格の安い順、同じなら名前順に並べる
+SELECT * FROM logs ORDER BY id DESC LIMIT 10;	最新の10件を取得する
+SELECT * FROM users LIMIT 20 OFFSET 40;	41件目から20件を取得する（3ページ目）
+SELECT DISTINCT city FROM users;	重複を除いて都市の一覧を取得する
+SELECT name AS user_name FROM users;	列に別名を付けて取得する
+SELECT COUNT(*) FROM users;	全件数を数える
+SELECT COUNT(*) FROM users WHERE active = 1;	条件に合う件数を数える
+SELECT COUNT(DISTINCT city) FROM users;	都市の種類の数を数える
+SELECT SUM(total) FROM orders;	売上の合計を求める
+SELECT AVG(score) FROM results;	平均点を求める
+SELECT MAX(score), MIN(score) FROM results;	最高点と最低点を求める
+SELECT ROUND(AVG(price), 1) FROM products;	平均価格を小数1桁に丸める
+SELECT city, COUNT(*) FROM users GROUP BY city;	都市ごとの人数を数える
+SELECT city, COUNT(*) AS n FROM users GROUP BY city ORDER BY n DESC;	人数の多い都市の順に並べる
+SELECT user_id, SUM(total) FROM orders GROUP BY user_id HAVING SUM(total) > 10000;	合計が1万円を超えるユーザーを求める
+SELECT date(created_at), COUNT(*) FROM orders GROUP BY date(created_at);	日ごとの注文数を数える
+SELECT strftime('%Y-%m', created_at) AS month, SUM(total) FROM orders GROUP BY month;	月ごとの売上を求める
+SELECT u.name, o.total FROM orders o JOIN users u ON u.id = o.user_id;	注文とユーザーを結合して取得する
+SELECT u.name, COUNT(o.id) FROM users u LEFT JOIN orders o ON o.user_id = u.id GROUP BY u.id;	注文がない人も含めて注文数を数える
+SELECT * FROM users WHERE id NOT IN (SELECT user_id FROM orders);	一度も注文していないユーザーを取得する
+SELECT * FROM products WHERE price > (SELECT AVG(price) FROM products);	平均より高い商品を取得する
+SELECT * FROM users WHERE EXISTS (SELECT 1 FROM orders WHERE orders.user_id = users.id);	注文したことのあるユーザーを取得する
+UPDATE users SET email = 'new@example.com' WHERE id = 3;	id3のメールアドレスを書き換える
+UPDATE products SET price = price * 1.1 WHERE category = 'food';	食品の価格を1割上げる
+UPDATE users SET active = 0, updated_at = CURRENT_TIMESTAMP WHERE id = 5;	無効にして更新日時を記録する
+UPDATE tasks SET done = 1 WHERE due_date < date('now');	期限が過ぎたタスクを完了にする
+UPDATE users SET name = trim(name);	名前の前後の空白を取り除く
+UPDATE orders SET status = 'cancelled' WHERE status = 'pending' AND created_at < datetime('now', '-7 days');	1週間以上保留の注文を取り消しにする
+DELETE FROM users WHERE id = 10;	id10の行を削除する
+DELETE FROM logs WHERE created_at < datetime('now', '-30 days');	30日より前のログを削除する
+DELETE FROM sessions;	テーブルの全行を削除する
+BEGIN;	トランザクションを開始する
+COMMIT;	変更を確定する
+ROLLBACK;	変更を取り消す
+PRAGMA foreign_keys = ON;	外部キーの制約を有効にする
+PRAGMA table_info(users);	usersの列の情報を表示する
+PRAGMA integrity_check;	データベースが壊れていないか確認する
+PRAGMA journal_mode = WAL;	書き込みを速くするWALモードにする
+VACUUM;	不要な領域を整理してファイルを小さくする
+EXPLAIN QUERY PLAN SELECT * FROM users WHERE email = 'a@example.com';	インデックスが使われるか確認する
+SELECT name FROM sqlite_master WHERE type = 'table';	テーブル名の一覧をSQLで取得する
+SELECT sqlite_version();	SQLiteのバージョンを表示する
+SELECT datetime('now', 'localtime');	現在の日時を地方時で表示する
+SELECT name, length(name) FROM users;	名前と文字数を表示する
+SELECT upper(code), lower(email) FROM users;	大文字・小文字に変換して表示する
+SELECT substr(phone, 1, 3) FROM users;	電話番号の先頭3文字を取り出す
+SELECT replace(phone, '-', '') FROM users;	電話番号からハイフンを除く
+SELECT coalesce(nickname, name) FROM users;	ニックネームがなければ名前を表示する
+SELECT name, CASE WHEN score >= 80 THEN 'A' WHEN score >= 60 THEN 'B' ELSE 'C' END FROM results;	点数で評価を分ける
+SELECT name || ' <' || email || '>' FROM users;	名前とメールをつなげて表示する
+SELECT json_extract(data, '$.name') FROM events;	JSONの列から名前を取り出す
+SELECT last_insert_rowid();	最後に追加した行のidを取得する
+SELECT changes();	直前の更新で変わった行数を確認する
+SELECT COUNT(*), MAX(created_at) FROM logs;	件数と最新の日時をまとめて確認する

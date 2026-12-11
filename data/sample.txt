@@ -1,0 +1,6 @@
+東京都
+一石二鳥
+いつもお世話になっております。
+ls -la ~/Documents
+print("Hello, World!")
+#include <stdio.h>

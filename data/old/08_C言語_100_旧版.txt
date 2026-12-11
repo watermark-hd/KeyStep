@@ -1,0 +1,100 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <math.h>
+#include <stddef.h>
+#include <time.h>
+#define BUFFER_SIZE 256
+int main(void) {
+return 0;
+printf("Hello, world!\n");
+int count = 0;
+double pi = 3.141592653589793;
+char message[] = "Hello";
+const char *name = "Alice";
+int values[] = {1, 2, 3, 4};
+size_t length = sizeof(values) / sizeof(values[0]);
+for (int i = 0; i < 10; i++) {
+while (count < 10) {
+if (count == 0) {
+else if (count > 0) {
+int add(int a, int b) { return a + b; }
+int *pointer = &count;
+printf("%d\n", *pointer);
+char buffer[BUFFER_SIZE];
+fgets(buffer, sizeof(buffer), stdin);
+size_t len = strlen(buffer);
+FILE *fp = fopen("data.txt", "r");
+if (fp == NULL) { return 1; }
+fclose(fp);
+int *items = malloc(10 * sizeof(*items));
+if (items == NULL) { return 1; }
+free(items);
+items = NULL;
+memset(buffer, 0, sizeof(buffer));
+snprintf(buffer, sizeof(buffer), "%d", count);
+bool ready = true;
+uint32_t flags = 0;
+flags |= (1u << 3);
+char name[128] = {0};
+fgets(name, sizeof(name), stdin);
+printf("%s\n", name);
+size_t name_len = strlen(name);
+if (name[0] == '\0') { return 1; }
+memset(name, 0, sizeof(name));
+char title[128] = {0};
+fgets(title, sizeof(title), stdin);
+printf("%s\n", title);
+size_t title_len = strlen(title);
+if (title[0] == '\0') { return 1; }
+memset(title, 0, sizeof(title));
+char message[128] = {0};
+fgets(message, sizeof(message), stdin);
+printf("%s\n", message);
+size_t message_len = strlen(message);
+if (message[0] == '\0') { return 1; }
+memset(message, 0, sizeof(message));
+char filename[128] = {0};
+fgets(filename, sizeof(filename), stdin);
+printf("%s\n", filename);
+size_t filename_len = strlen(filename);
+if (filename[0] == '\0') { return 1; }
+memset(filename, 0, sizeof(filename));
+char username[128] = {0};
+fgets(username, sizeof(username), stdin);
+printf("%s\n", username);
+size_t username_len = strlen(username);
+if (username[0] == '\0') { return 1; }
+memset(username, 0, sizeof(username));
+char query[128] = {0};
+fgets(query, sizeof(query), stdin);
+printf("%s\n", query);
+size_t query_len = strlen(query);
+if (query[0] == '\0') { return 1; }
+memset(query, 0, sizeof(query));
+char label[128] = {0};
+fgets(label, sizeof(label), stdin);
+printf("%s\n", label);
+size_t label_len = strlen(label);
+if (label[0] == '\0') { return 1; }
+memset(label, 0, sizeof(label));
+char address[128] = {0};
+fgets(address, sizeof(address), stdin);
+printf("%s\n", address);
+size_t address_len = strlen(address);
+if (address[0] == '\0') { return 1; }
+memset(address, 0, sizeof(address));
+char description[128] = {0};
+fgets(description, sizeof(description), stdin);
+printf("%s\n", description);
+size_t description_len = strlen(description);
+if (description[0] == '\0') { return 1; }
+memset(description, 0, sizeof(description));
+char status[128] = {0};
+fgets(status, sizeof(status), stdin);
+printf("%s\n", status);
+size_t status_len = strlen(status);
+if (status[0] == '\0') { return 1; }
+memset(status, 0, sizeof(status));

@@ -1,0 +1,300 @@
+pwd	今いるフォルダ（カレントディレクトリ）の場所を表示する。例：/home/yamada
+whoami	今ログインしているユーザー名を表示する。例：yamada
+cd /home/yamada/projects	/home/yamada/projects フォルダへ移動する（絶対パス：/ から始まる場所の指定）
+cd ~/projects/shop-app	ホーム（~ は /home/yamada など自分のフォルダ）の下の shop-app へ移動する
+cd ..	1つ上のフォルダへ移動する（.. は親フォルダを表す）
+cd ../..	2つ上のフォルダへ移動する
+cd -	直前にいたフォルダへ戻る（2つのフォルダを行き来するときに便利）
+cd ~	自分のホームフォルダへ戻る（cd だけでも同じ）
+ls	今のフォルダにあるファイルとフォルダの名前を一覧表示する
+ls -l	詳しく一覧表示する（-l：権限・所有者・サイズ・更新日時も表示）
+ls -la ~/projects	~/projects の中身を詳しく表示する（-a：. で始まる隠しファイルも表示）
+ls -lh /var/log	/var/log の中身を表示する（-h：サイズを 4.2K、15M のように読みやすい単位で）
+ls -lt ~/Downloads	ダウンロードフォルダを更新日時の新しい順に表示する（-t：時刻順）
+ls -ltr /var/log/nginx	古い順に表示する（-r：逆順）。最新のログが一番下に来るので見やすい
+ls -lS ~/Videos	サイズの大きい順に表示する（-S：サイズ順）。容量を食うファイル探しに使う
+ls -d */	今のフォルダにあるフォルダだけを表示する（*/ はフォルダだけに一致）
+ls *.csv	名前が .csv で終わるファイルだけを表示する（* は任意の文字列）
+tree -L 2 ~/projects/shop-app	フォルダ構成を木の形で表示する（-L 2：2階層まで）
+mkdir reports	reports という名前のフォルダを作る
+mkdir -p ~/projects/shop-app/src/components	途中のフォルダもまとめて作る（-p：なければ親も作る）
+mkdir -p backup/2026/12	backup/2026/12 を一度に作る（すでにあってもエラーにしない）
+touch memo.txt	空のファイル memo.txt を作る（あれば更新日時だけを今にする）
+cp report.pdf report_backup.pdf	report.pdf をコピーして report_backup.pdf を作る
+cp sales_2026.csv /home/tanaka/shared/	ファイルを tanaka さんの shared フォルダへコピーする
+cp -r ~/projects/shop-app ~/backup/	フォルダごと中身もまとめてコピーする（-r：再帰的に）
+cp -p config.yml config.yml.bak	更新日時や権限を保ったままコピーする（-p：属性を保持）
+cp -i *.jpg ~/Pictures/	jpg をまとめてコピーし、同名があれば上書きするか確認する（-i：確認）
+mv draft.txt final.txt	draft.txt の名前を final.txt に変える（mv は移動と名前変更の両方に使う）
+mv ~/Downloads/invoice.pdf ~/Documents/	ダウンロードしたファイルを書類フォルダへ移動する
+mv -n *.log old_logs/	ログをまとめて移動する（-n：同名のファイルがあれば上書きしない）
+rm memo.txt	memo.txt を削除する（ゴミ箱には入らず、元に戻せないので注意）
+rm -i *.tmp	.tmp ファイルを1つずつ確認しながら削除する（-i：確認）
+rm -r old_project	フォルダを中身ごと削除する（-r：再帰的に）
+rm -rf node_modules	node_modules を確認なしで中身ごと削除する（-f：強制）。消す場所をよく確かめる
+ln -s /var/www/shop-app current	/var/www/shop-app を指す近道 current を作る（-s：シンボリックリンク）
+cat memo.txt	memo.txt の中身を全部表示する
+cat header.csv data.csv > merged.csv	2つのファイルをつなげて merged.csv に保存する（> は書き出し）
+cat -n app.py	行番号を付けて表示する（-n：行番号）
+less /var/log/syslog	長いファイルを1画面ずつ表示する（スペースで次、/ で検索、q で終了）
+head -n 20 access.log	ファイルの先頭20行だけを表示する（-n：行数）
+head -n 1 sales_2026.csv	CSV の1行目（見出し）だけを表示して列名を確認する
+tail -n 50 error.log	ファイルの最後の50行を表示する（最新のエラーを見るときに使う）
+tail -f /var/log/nginx/access.log	ログに追記される内容をリアルタイムで表示し続ける（-f：追跡。Ctrl+C で終了）
+tail -f app.log | grep ERROR	ログを追いかけながら ERROR を含む行だけを表示する（| は出力を次のコマンドへ渡す）
+wc -l sales_2026.csv	ファイルの行数を数える（-l：行数）。CSV のデータ件数の確認に使う
+file photo.heic	拡張子ではなく中身からファイルの種類を調べる
+stat report.pdf	サイズ・権限・作成や更新の日時など、ファイルの詳しい情報を表示する
+diff config.yml config.yml.bak	2つのファイルの違う行を表示する
+diff -u old.py new.py	違いを前後の行つきで見やすく表示する（-u：統一形式。Git の差分と同じ形）
+diff -r site_v1 site_v2	2つのフォルダの中身をまとめて比べる（-r：再帰的に）
+grep "ERROR" app.log	app.log から ERROR を含む行を探して表示する
+grep -i "timeout" app.log	大文字小文字を区別せずに探す（-i：Timeout も TIMEOUT も見つかる）
+grep -n "def " app.py	見つかった行の行番号も表示する（-n）。関数の定義がどこにあるか探すときに使う
+grep -c "404" access.log	404 を含む行の数だけを表示する（-c：件数）
+grep -v "DEBUG" app.log	DEBUG を含まない行だけを表示する（-v：一致しない行）
+grep -r "API_KEY" ~/projects/shop-app	フォルダの中の全ファイルから API_KEY を探す（-r：再帰的に）
+grep -rn "TODO" src/	src フォルダ内の TODO を、ファイル名と行番号付きで一覧表示する
+grep -rl "yamada@example.com" .	そのメールアドレスを含むファイルの名前だけを表示する（-l）
+grep -w "id" schema.sql	単語として id に一致する行だけを探す（-w：user_id などは除く）
+grep -E "ERROR|WARN" app.log	ERROR または WARN を含む行を探す（-E：拡張正規表現。| は「または」）
+grep -A 3 "Traceback" app.log	見つかった行と、その後ろ3行も表示する（-A：After）。エラーの詳細を見る
+grep -B 2 "Exception" app.log	見つかった行と、その前2行も表示する（-B：Before）
+find . -name "*.log"	今のフォルダ以下から、名前が .log で終わるファイルを探す
+find ~/Documents -iname "*invoice*"	大文字小文字を区別せず、名前に invoice を含むファイルを探す（-iname）
+find . -type d -name "node_modules"	node_modules という名前のフォルダだけを探す（-type d：フォルダ）
+find /var/log -type f -mtime -1	最近1日以内に更新されたファイルを探す（-mtime -1：1日以内）
+find ~/Downloads -type f -mtime +30	30日より前に更新されたファイルを探す（古いファイルの整理に使う）
+find . -type f -size +100M	100MB より大きいファイルを探す（-size +100M）
+find . -name "*.tmp" -delete	.tmp ファイルを探して削除する（-delete）。先に -delete なしで確認するとよい
+find . -name "*.sh" -exec chmod +x {} \;	見つけた .sh ファイルすべてに実行権限を付ける（{} に各ファイル名が入る）
+find /home/yamada -user tanaka	yamada のホームの中で、所有者が tanaka のファイルを探す
+find . -empty	空のファイルと空のフォルダを探す
+which python3	python3 コマンドの実体がどこにあるかを表示する
+sort names.txt	ファイルの行をあいうえお順・ABC順に並べ替えて表示する
+sort -n scores.txt	数値として小さい順に並べ替える（-n：10 が 9 より後になる）
+sort -rn scores.txt	数値として大きい順に並べ替える（-r：逆順）
+sort -t, -k3 -n sales_2026.csv	カンマ区切りの3列目を数値として並べ替える（-t：区切り文字、-k：列）
+sort -u emails.txt	並べ替えて、重複した行を1つにまとめる（-u：unique）
+uniq -c visitors.txt	連続した同じ行をまとめ、それぞれの回数を表示する（-c：回数）。前に sort が必要
+sort access_ip.txt | uniq -c | sort -rn | head	同じ行を数えて、多い順に上位10件を表示する（アクセスの多いIPなど）
+cut -d, -f1,3 sales_2026.csv	カンマ区切りの1列目と3列目だけを取り出す（-d：区切り、-f：列番号）
+cut -d: -f1 /etc/passwd	/etc/passwd からユーザー名（1列目）だけを取り出す
+awk '{print $1}' access.log	空白で区切った1列目だけを表示する（アクセスログならIPアドレス）
+awk -F, '{print $2, $4}' sales_2026.csv	カンマ区切りの2列目と4列目を表示する（-F：区切り文字）
+awk -F, '{sum += $3} END {print sum}' sales_2026.csv	3列目の合計を計算する（END で最後に表示）
+awk -F, '$3 > 10000' sales_2026.csv	3列目が 10000 より大きい行だけを表示する
+awk 'NR > 1' sales_2026.csv	1行目（見出し）を飛ばして表示する（NR は行番号）
+sed 's/tanaka/yamada/' members.txt	各行の最初の tanaka を yamada に置き換えて表示する（ファイルは変えない）
+sed 's/http:/https:/g' links.txt	http: をすべて https: に置き換えて表示する（g：行内のすべて）
+sed -i 's/DEBUG=true/DEBUG=false/' .env	ファイルを直接書き換える（-i）。macOS では sed -i '' と書く
+sed -n '10,20p' app.log	10行目から20行目だけを表示する（-n と p で指定した行だけ出す）
+sed '/^#/d' config.ini	# で始まる行（コメント）を消して表示する（d：削除）
+sed '/^$/d' notes.txt	空の行を消して表示する（^$ は何もない行）
+tr 'a-z' 'A-Z' < name.txt	小文字を大文字に変換して表示する（< はファイルを入力にする）
+tr -d '\r' < windows.txt > unix.txt	Windows の改行（CR）を取り除いて保存する
+echo $PATH | tr ':' '\n'	コマンドを探す場所の一覧 PATH を1行ずつ表示する
+column -t -s, sales_2026.csv	CSV を列をそろえた表の形で表示する（-s：区切り文字）
+iconv -f SHIFT_JIS -t UTF-8 sjis.csv > utf8.csv	Shift_JIS のファイルを UTF-8 に変換して保存する（-f：元、-t：変換後）
+nkf -w --overwrite old_memo.txt	文字コードを UTF-8 に変換して上書きする（-w：UTF-8）
+jq . response.json	JSON を字下げして見やすく表示する（. は全体）
+jq '.users[].name' users.json	users 配列の各要素から name だけを取り出す
+jq '.items | length' cart.json	items 配列の件数を表示する
+echo "Hello, yamada"	文字列を画面に表示する
+echo "yamada" > members.txt	members.txt に書き込む（> はファイルを上書きする）
+echo "tanaka" >> members.txt	members.txt の最後に追記する（>> は追記。上書きしない）
+echo $HOME	ホームフォルダの場所（環境変数 HOME）を表示する
+printf "%s,%d\n" yamada 30	書式を指定して表示する（%s：文字列、%d：整数、\n：改行）
+date	今の日付と時刻を表示する
+date +%Y-%m-%d	日付を 2026-12-07 の形で表示する（+ のあとに書式）
+date "+%Y%m%d_%H%M"	20261207_1530 の形で表示する。ファイル名に日時を入れるときに使う
+cp report.xlsx "report_$(date +%Y%m%d).xlsx"	今日の日付付きの名前でコピーする（$( ) の中のコマンドの結果が入る）
+history | grep ssh	過去に実行したコマンドから ssh を含むものを探す
+!!	直前のコマンドをもう一度実行する（sudo !! で管理者として実行し直す）
+clear	画面の表示を消してきれいにする（Ctrl+L でも同じ）
+alias ll='ls -la'	ll と打つだけで ls -la が実行されるようにする（ターミナルを閉じると消える）
+source ~/.zshrc	設定ファイル .zshrc を読み込み直して、変更をすぐに反映する
+export EDITOR=vim	環境変数 EDITOR を設定する（このターミナルと、ここから起動するプログラムで有効）
+export PATH="$HOME/bin:$PATH"	自分の bin フォルダをコマンドを探す場所の先頭に加える
+env | grep LANG	環境変数の一覧から LANG を含むものを表示する（言語の設定を確認）
+chmod 644 index.html	自分は読み書き、他の人は読むだけにする（6=読み4+書き2、4=読み）
+chmod 755 deploy.sh	自分は読み書き実行、他の人は読みと実行にする（7=4+2+1）
+chmod +x backup.sh	backup.sh に実行権限を付ける（./backup.sh で実行できるようになる）
+chmod 600 ~/.ssh/id_ed25519	秘密鍵を自分だけが読み書きできるようにする（SSH はこれを求める）
+chmod -R 750 /srv/shop-app	フォルダの中身すべての権限をまとめて変える（-R：再帰的に）
+chmod u+w,g-w report.txt	所有者（u）に書き込みを付け、グループ（g）から書き込みを外す
+chown tanaka report.pdf	report.pdf の所有者を tanaka に変える（通常は sudo が必要）
+sudo chown yamada:staff /srv/data	所有者を yamada、グループを staff に変える
+sudo chown -R www-data:www-data /var/www/shop-app	Web サーバー用のユーザーにフォルダごと所有者を変える
+sudo command	管理者（root）の権限でコマンドを実行する（パスワードを聞かれる）
+sudo -u tanaka ls /home/tanaka	tanaka ユーザーとしてコマンドを実行する（-u：ユーザー指定）
+su - tanaka	tanaka ユーザーに切り替える（- を付けるとその人の環境設定も読み込む）
+id yamada	yamada のユーザーIDと、所属しているグループを表示する
+groups tanaka	tanaka が所属しているグループを表示する
+sudo useradd -m -s /bin/bash suzuki	suzuki ユーザーを作る（-m：ホームを作る、-s：使うシェル）
+sudo passwd suzuki	suzuki のパスワードを設定する
+sudo usermod -aG docker yamada	yamada を docker グループに追加する（-a を忘れると他のグループから外れる）
+tar -czf backup_2026.tar.gz ~/Documents	書類フォルダを圧縮して1つにまとめる（c：作る、z：gzip、f：ファイル名）
+tar -xzf backup_2026.tar.gz	tar.gz を展開する（x：取り出す）
+tar -xzf site.tar.gz -C /var/www	展開先を /var/www に指定して取り出す（-C：展開先）
+tar -tzf backup_2026.tar.gz	展開せずに中身の一覧だけを表示する（t：一覧）
+tar -cjf logs.tar.bz2 /var/log/nginx	bzip2 で圧縮してまとめる（j：bzip2。gzip より小さいが遅い）
+zip -r photos.zip ~/Pictures/trip	フォルダを zip で圧縮する（-r：中のフォルダも含める）
+zip -e secret.zip contract.pdf	パスワード付きの zip を作る（-e：暗号化）
+unzip photos.zip	zip を今のフォルダに展開する
+unzip photos.zip -d ~/Pictures/trip	展開先のフォルダを指定して展開する（-d）
+unzip -l photos.zip	展開せずに中身の一覧を表示する（-l）
+gzip access.log	ファイルを gzip で圧縮する（access.log.gz になり、元のファイルは消える）
+gunzip access.log.gz	gzip で圧縮されたファイルを元に戻す
+zcat access.log.gz | grep 500	圧縮したまま中身を読み、500 を含む行を探す
+ps aux	動いているすべてのプロセス（プログラム）を、使用者・CPU・メモリと一緒に表示する
+ps aux | grep python	動いているプロセスの中から python を含むものを探す
+pgrep -l node	node を含むプロセスの番号（PID）と名前を表示する
+top	CPU やメモリを多く使っているプロセスをリアルタイムで表示する（q で終了）
+kill 12345	番号 12345 のプロセスに終了を頼む（通常の終了）
+kill -9 12345	応答しないプロセスを強制終了する（-9：KILL。保存されていない内容は失われる）
+pkill -f "python app.py"	コマンドの文字列が一致するプロセスを終了する（-f：引数まで含めて照合）
+killall Safari	Safari という名前のプロセスをすべて終了する（macOS）
+python3 server.py &	プログラムを裏で動かし、すぐに次のコマンドを打てるようにする（& はバックグラウンド）
+jobs	このターミナルで裏で動かしているジョブの一覧を表示する
+fg %1	裏で動かしている1番のジョブを手前に戻す
+nohup python3 batch.py > batch.log 2>&1 &	ログアウトしても止まらないように裏で動かし、出力をログに残す
+time python3 analyze.py	コマンドの実行にかかった時間を測る
+watch -n 5 df -h	5秒ごとに df -h を実行して表示を更新し続ける（-n：間隔の秒数）
+df -h	ディスクの使用量と空き容量を、読みやすい単位で表示する
+du -sh ~/Downloads	ダウンロードフォルダ全体の大きさを表示する（-s：合計だけ、-h：読みやすい単位）
+du -sh * | sort -h	今のフォルダの中身をそれぞれの大きさの小さい順に並べる（どれが大きいか探す）
+du -h --max-depth=1 /var	/var 直下のフォルダごとの大きさを表示する（Linux。macOS は -d 1）
+free -h	メモリの使用量と空きを表示する（Linux）
+uptime	起動してからの時間と、負荷の平均を表示する
+uname -a	OS の種類やカーネルの版など、システムの情報を表示する
+hostname	このコンピュータの名前を表示する
+sw_vers	macOS の版を表示する（macOS）
+cat /etc/os-release	Linux のディストリビューション名と版を表示する
+lsof -i :3000	3000番ポートを使っているプロセスを表示する（「ポートが使用中」のエラーの原因探し）
+crontab -e	定期的に実行するコマンドの設定を編集する
+crontab -l	定期実行の設定の一覧を表示する
+0 3 * * * /home/yamada/bin/backup.sh	crontab の書き方：毎日3時0分に backup.sh を実行する（分 時 日 月 曜日）
+systemctl status nginx	nginx サービスが動いているかどうかを表示する（Linux）
+sudo systemctl restart nginx	nginx サービスを再起動する（設定を変えた後などに使う）
+sudo systemctl enable nginx	コンピュータの起動時に nginx が自動で起動するようにする
+journalctl -u nginx --since today	nginx サービスの今日のログを表示する（-u：サービス名）
+ping -c 4 google.com	相手と通信できるかを4回だけ確かめる（-c：回数。応答時間もわかる）
+curl https://example.com	Web ページの中身（HTML）を取得して表示する
+curl -I https://example.com	中身は取らずにヘッダーだけを表示する（-I）。状態コードの確認に使う
+curl -o setup.sh https://example.com/setup.sh	ファイルをダウンロードして setup.sh という名前で保存する（-o）
+curl -L -O https://example.com/files/data.zip	転送先をたどって、元のファイル名のまま保存する（-L：転送を追う、-O）
+curl -X POST -H "Content-Type: application/json" -d '{"name":"yamada"}' https://api.example.com/users	JSON を送って API にデータを登録する（-X：方法、-H：見出し、-d：送る内容）
+curl -s https://api.example.com/users/1 | jq .	API の結果を静かに取得して（-s：進み具合を出さない）、JSON を整形して表示する
+wget https://example.com/files/manual.pdf	ファイルをダウンロードする（Linux でよく使う）
+ip addr	このコンピュータのネットワークの設定とIPアドレスを表示する（Linux）
+ifconfig en0	en0（多くの Mac の Wi-Fi）のIPアドレスなどを表示する（macOS）
+nslookup example.com	ドメイン名に対応するIPアドレスを調べる
+dig example.com +short	ドメイン名のIPアドレスだけを短く表示する
+traceroute example.com	相手に届くまでに通る経路（中継する機器）を表示する
+netstat -an | grep LISTEN	接続を待ち受けているポートの一覧を表示する
+nc -zv 192.168.1.20 22	192.168.1.20 の22番ポートにつながるかを確かめる（-z：送らずに確認、-v：詳しく）
+ssh yamada@192.168.1.20	192.168.1.20 のサーバーに yamada としてログインする
+ssh -p 2222 tanaka@server.example.com	22番以外のポート（2222）で接続する（-p：ポート番号）
+ssh -i ~/.ssh/id_ed25519 yamada@server.example.com	使う鍵ファイルを指定して接続する（-i）
+ssh yamada@server.example.com "df -h"	ログインせずに、サーバーで df -h を1回だけ実行して結果を見る
+ssh -L 8080:localhost:80 yamada@server.example.com	手元の8080番への接続を、サーバー側の80番へ転送する（-L：ポート転送）
+ssh-keygen -t ed25519 -C "yamada@example.com"	新しい SSH の鍵を作る（-t：種類、-C：見分けるための説明）
+ssh-copy-id yamada@server.example.com	自分の公開鍵をサーバーに登録し、パスワードなしで入れるようにする
+cat ~/.ssh/id_ed25519.pub	公開鍵の中身を表示する（GitHub などに登録するときにコピーする）
+scp report.pdf yamada@server.example.com:/home/yamada/docs/	手元のファイルをサーバーへ送る（scp 元 先）
+scp tanaka@server.example.com:/var/log/app.log .	サーバーのファイルを手元の今のフォルダへ取ってくる（. は今のフォルダ）
+scp -r site/ yamada@server.example.com:/var/www/	フォルダごとサーバーへ送る（-r：再帰的に）
+rsync -av ~/projects/ /Volumes/Backup/projects/	フォルダを外付けディスクに同期する（-a：属性を保持、-v：詳しく表示）
+rsync -av --delete src/ yamada@server.example.com:/var/www/site/	サーバーへ同期し、手元で消したファイルはサーバーでも消す（--delete）
+rsync -avn src/ backup/	実際にはコピーせず、何がコピーされるかだけを確かめる（-n：試しに実行）
+git init	今のフォルダで Git の管理を始める（.git フォルダが作られる）
+git clone https://github.com/yamada/shop-app.git	GitHub のリポジトリを手元にまるごとコピーする
+git status	変更したファイル、まだ記録していないファイルの状態を表示する
+git add index.html	index.html の変更を次の記録（コミット）に含める
+git add .	今のフォルダ以下のすべての変更を次のコミットに含める
+git commit -m "Fix login error"	変更を説明付きで記録する（-m：メッセージ）
+git commit --amend -m "Fix login error for tanaka"	直前のコミットのメッセージを書き直す（送信前だけにする）
+git log --oneline	コミットの履歴を1行ずつ簡潔に表示する
+git log --oneline --graph --all	すべてのブランチの履歴を枝分かれの図付きで表示する
+git log -p app.py	app.py の変更履歴を、変更内容付きで表示する（-p：差分）
+git diff	まだ add していない変更の内容を表示する
+git diff --staged	add 済みで、次にコミットされる変更の内容を表示する
+git branch	ブランチの一覧と、今いるブランチを表示する
+git switch -c feature/login	feature/login ブランチを新しく作って切り替える（-c：作る）
+git switch main	main ブランチに切り替える
+git merge feature/login	feature/login の変更を今のブランチに取り込む
+git branch -d feature/login	取り込み済みの feature/login ブランチを削除する
+git pull	GitHub など遠くのリポジトリから最新を取ってきて取り込む
+git push origin feature/login	feature/login ブランチを origin（GitHub など）へ送る
+git push -u origin main	main を送り、次からは git push だけで送れるようにする（-u：送り先を覚える）
+git fetch origin	遠くのリポジトリの最新を取ってくるが、まだ取り込まない（確認してから merge する）
+git remote -v	登録されている遠くのリポジトリ（origin など）の場所を表示する
+git stash	作業中の変更を一時的に退避して、きれいな状態にする
+git stash pop	退避した変更を元に戻す
+git restore app.py	app.py のまだ add していない変更を取り消して、最後のコミットの状態に戻す
+git restore --staged app.py	add を取り消す（変更そのものは残る）
+git reset --soft HEAD~1	直前のコミットを取り消す（変更は add 済みのまま残る）
+git revert a1b2c3d	指定したコミットを打ち消す新しいコミットを作る（共有済みの履歴を安全に戻す）
+git tag v1.0.0	今のコミットに v1.0.0 という目印（タグ）を付ける
+git blame app.py	各行を最後に変えた人とコミットを表示する
+git config --global user.name "Taro Yamada"	コミットに記録する名前を設定する（--global：このパソコン全体で）
+git config --global user.email "yamada@example.com"	コミットに記録するメールアドレスを設定する
+git log --author="tanaka" --since="2 weeks ago"	tanaka さんの直近2週間のコミットを表示する
+brew install wget	Homebrew で wget をインストールする（macOS）
+brew update && brew upgrade	Homebrew の一覧を更新し、入っているものをすべて新しくする（&& は前が成功したら次を実行）
+brew list	Homebrew で入れたものの一覧を表示する
+sudo apt update	パッケージの一覧を最新にする（Debian・Ubuntu。インストールの前に行う）
+sudo apt install -y nginx	nginx をインストールする（-y：確認に自動で yes と答える）
+sudo apt upgrade	インストール済みのパッケージをすべて新しくする
+apt search imagemagick	名前や説明から入れられるパッケージを探す
+sudo apt remove nginx	nginx をアンインストールする（設定ファイルは残る）
+pip install requests	Python のライブラリ requests をインストールする
+pip install -r requirements.txt	requirements.txt に書かれたライブラリをまとめてインストールする（-r）
+pip freeze > requirements.txt	今入っているライブラリと版を requirements.txt に書き出す
+python3 -m venv .venv	このプロジェクト専用の Python 環境（仮想環境）を .venv フォルダに作る
+source .venv/bin/activate	仮想環境を有効にする（終えるときは deactivate）
+npm install	package.json に書かれたライブラリをまとめてインストールする
+npm install axios	ライブラリ axios をこのプロジェクトに追加する
+npm install -D eslint	開発のときだけ使うライブラリとして eslint を追加する（-D）
+npm run dev	package.json の scripts に書かれた dev を実行する（開発用サーバーの起動など）
+npx create-react-app my-app	インストールせずにツールを実行し、React のひな形を作る
+docker ps	動いているコンテナの一覧を表示する（-a を付けると止まっているものも）
+docker images	手元にあるイメージの一覧を表示する
+docker run -d -p 8080:80 --name web nginx	nginx を裏で起動し、手元の8080番を中の80番につなぐ（-d：裏で、-p：ポート）
+docker exec -it web bash	動いているコンテナ web の中で bash を起動して操作する（-it：対話的に）
+docker logs -f web	コンテナ web のログを表示し続ける（-f：追跡）
+docker stop web	コンテナ web を止める
+docker compose up -d	compose.yml に書いた複数のコンテナをまとめて裏で起動する
+docker compose down	まとめて起動したコンテナを止めて片付ける
+open .	今のフォルダを Finder で開く（macOS）
+open -a "Visual Studio Code" app.py	アプリを指定してファイルを開く（-a：アプリ名）（macOS）
+pbcopy < ~/.ssh/id_ed25519.pub	公開鍵の中身をクリップボードにコピーする（macOS）
+pbpaste > clip.txt	クリップボードの中身をファイルに保存する（macOS）
+caffeinate -t 3600	1時間スリープしないようにする（-t：秒数）（macOS）
+mdfind "kind:pdf invoice"	Spotlight の索引を使って、invoice を含む PDF を探す（macOS）
+defaults write com.apple.finder AppleShowAllFiles -bool true	Finder で隠しファイルを表示する設定にする（反映には killall Finder）（macOS）
+code .	今のフォルダを VS Code で開く（code コマンドを入れておく必要がある）
+vim ~/.zshrc	vim で設定ファイルを開く（i で入力、Esc のあと :wq で保存して終了）
+nano /etc/hosts	nano で hosts ファイルを開く（Ctrl+O で保存、Ctrl+X で終了）
+sudo vim /etc/nginx/nginx.conf	管理者権限が必要な設定ファイルを vim で編集する
+man rsync	rsync の使い方の説明書を表示する（q で終了、/ で検索）
+grep --help	grep のオプションの一覧と簡単な説明を表示する
+for f in *.jpg; do mv "$f" "trip_$f"; done	すべての jpg の名前の頭に trip_ を付ける（for で1つずつ処理）
+for user in yamada tanaka suzuki; do echo "Hello, $user"; done	3人の名前を順に入れて、あいさつを表示する
+for i in {1..5}; do echo "No.$i"; done	1から5までの数を順に表示する（{1..5} は 1 2 3 4 5）
+if [ -f config.yml ]; then echo "found"; fi	config.yml というファイルがあれば found と表示する（-f：ファイルがあるか）
+[ -d backup ] || mkdir backup	backup フォルダがなければ作る（|| は前が失敗したら次を実行）
+mkdir logs && cd logs	logs フォルダを作れたら、そのまま中へ移動する（&& は前が成功したら次を実行）
+command -v node > /dev/null && echo "installed"	node が入っていれば installed と表示する（/dev/null は出力を捨てる場所）
+python3 batch.py > result.txt 2>&1	通常の出力もエラーも result.txt にまとめて保存する（2>&1：エラーを通常の出力に合流）
+python3 batch.py 2> error.log	エラーの出力だけを error.log に保存する（2> はエラー出力）
+make 2>&1 | tee build.log	ビルドの出力を画面に出しながら build.log にも保存する（tee：両方へ）
+xargs -n 1 echo < names.txt	ファイルの単語を1つずつ echo に渡して表示する（xargs：入力をコマンドの引数にする）
+find . -name "*.log" | xargs rm	見つけた .log ファイルを xargs でまとめて rm に渡して削除する
+shasum -a 256 installer.dmg	ファイルの SHA-256 の値を計算する。配布元の値と同じなら壊れていない（macOS）
+sha256sum ubuntu-24.04.iso	ファイルの SHA-256 の値を計算する（Linux）
+base64 logo.png > logo.txt	画像などを文字だけの形（Base64）に変換して保存する
+openssl rand -hex 16	ランダムな32桁の16進数を作る（パスワードや鍵の材料に使う）
+history	これまでに実行したコマンドの履歴を番号付きで表示する
+exit	ターミナル（または SSH の接続）を終了する

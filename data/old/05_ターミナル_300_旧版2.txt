@@ -1,0 +1,300 @@
+pwd	今いるディレクトリの場所を表示する
+ls -la	隠しファイルも含めて詳しく一覧表示する
+ls -lh	ファイルサイズを読みやすい単位で一覧表示する
+ls -lt	更新日時の新しい順に一覧表示する
+ls -ltr	更新日時の古い順に一覧表示する（最新が最後）
+ls -S	ファイルサイズの大きい順に一覧表示する
+cd ~	ホームディレクトリに移動する
+cd ..	一つ上のディレクトリに移動する
+cd -	直前にいたディレクトリに戻る
+cd ~/Documents	ホームの書類フォルダに移動する
+mkdir backup	backupという名前のフォルダを作る
+mkdir -p src/components/common	途中のフォルダもまとめて作る
+touch README.md	空のファイルを作る（あれば更新日時だけ変える）
+cp config.yml config.yml.bak	設定ファイルのバックアップを作る
+cp -r src/ src_backup/	フォルダを中身ごとコピーする
+cp -p photo.jpg ~/Desktop/	日時や権限を保ったままコピーする
+mv draft.txt final.txt	ファイル名を変更する
+mv *.log logs/	拡張子logのファイルをlogsフォルダへ移動する
+rm temp.txt	ファイルを削除する
+rm -i *.tmp	1つずつ確認しながら削除する
+rm -r old_project	フォルダを中身ごと削除する
+rmdir empty_dir	空のフォルダを削除する
+ln -s ~/projects/app/bin/run.sh ~/bin/run	シンボリックリンクを作る
+tree -L 2	2階層までのフォルダ構成を表示する
+realpath ./script.sh	ファイルの絶対パスを表示する
+basename /var/log/system.log	パスからファイル名だけを取り出す
+dirname /var/log/system.log	パスからフォルダ部分だけを取り出す
+file image.png	ファイルの種類を調べる
+stat report.pdf	ファイルの詳しい情報（サイズや日時）を表示する
+du -sh ~/Downloads	フォルダ全体の使用量を表示する
+du -sh * | sort -h	各項目の使用量を小さい順に並べる
+df -h	ディスクの空き容量を表示する
+cat notes.txt	ファイルの内容を表示する
+cat -n main.py	行番号を付けて内容を表示する
+less /var/log/system.log	長いファイルをページ単位で読む
+head -n 20 access.log	先頭の20行を表示する
+tail -n 50 error.log	末尾の50行を表示する
+tail -f app.log	追記される内容をリアルタイムで表示し続ける
+wc -l data.csv	ファイルの行数を数える
+wc -w essay.txt	単語数を数える
+diff old.txt new.txt	2つのファイルの違いを表示する
+diff -u config.orig config.yml	差分を見やすい統一形式で表示する
+cmp a.bin b.bin	2つのファイルが同じかバイト単位で比べる
+od -c data.csv | head	改行コードなど見えない文字を確認する
+xxd image.png | head	ファイルの先頭を16進数で表示する
+nl -ba script.sh	空行にも番号を付けて表示する
+column -t -s, data.csv	CSVを列をそろえて表示する
+open .	今のフォルダをFinderで開く（macOS）
+open -a TextEdit memo.txt	指定したアプリでファイルを開く（macOS）
+xdg-open report.pdf	既定のアプリでファイルを開く（Linux）
+grep "error" app.log	errorを含む行を表示する
+grep -i "warning" app.log	大文字小文字を区別せずに検索する
+grep -n "TODO" main.py	行番号付きで検索する
+grep -rn "TODO" src/	フォルダ内を再帰的に行番号付きで検索する
+grep -v "^#" config.conf	#で始まるコメント行を除いて表示する
+grep -c "404" access.log	一致した行の数を数える
+grep -l "import os" *.py	一致したファイル名だけを表示する
+grep -E "error|fatal" app.log	いずれかの語を含む行を表示する（拡張正規表現）
+grep -w "main" *.c	単語として一致する行だけを表示する
+grep -A 3 "Exception" app.log	一致した行と後ろ3行を表示する
+grep -B 2 "Traceback" app.log	一致した行と前2行を表示する
+grep -oE "[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+" access.log	IPアドレスの部分だけを取り出す
+find . -name "*.py"	拡張子pyのファイルを探す
+find . -iname "readme*"	大文字小文字を区別せずにファイル名で探す
+find . -type d -name node_modules	node_modulesフォルダを探す
+find . -type f -size +100M	100MBより大きいファイルを探す
+find . -mtime -1	1日以内に更新されたファイルを探す
+find /tmp -type f -mtime +7 -delete	7日より前のファイルを削除する
+find . -name "*.log" -exec rm {} +	見つけたlogファイルをまとめて削除する
+find . -type f -empty	空のファイルを探す
+find . -name "*.txt" | xargs wc -l	見つけたtxtファイルの行数を数える
+find . -type f -perm -u+x	実行権限のあるファイルを探す
+which python3	実行されるコマンドの場所を表示する
+type ll	コマンドが別名か関数か本体かを調べる
+mdfind -name "invoice"	Spotlightでファイル名を検索する（macOS）
+rg "fetchData" src/	ripgrepで高速に文字列を検索する
+sort names.txt	行を並べ替える
+sort -r scores.txt	逆順に並べ替える
+sort -n numbers.txt	数値として並べ替える
+sort -t, -k2 -n data.csv	2列目の数値でCSVを並べ替える
+sort -u emails.txt	並べ替えて重複行を除く
+sort data.txt | uniq -c	同じ行の出現回数を数える
+sort access.log | uniq -c | sort -rn | head	出現回数の多い順に上位を表示する
+cut -d, -f1,3 data.csv	CSVの1列目と3列目を取り出す
+cut -c1-10 data.txt	各行の1〜10文字目を取り出す
+tr 'a-z' 'A-Z' < input.txt	小文字を大文字に変換する
+tr -d '\r' < win.txt > unix.txt	Windowsの改行コード（CR）を取り除く
+sed 's/http:/https:/g' urls.txt	http:をhttps:に置き換えて表示する
+sed -i '' 's/foo/bar/g' config.txt	ファイル内のfooをbarに書き換える（macOS）
+sed -i 's/foo/bar/g' config.txt	ファイル内のfooをbarに書き換える（Linux）
+sed -n '10,20p' app.log	10〜20行目だけを表示する
+sed '/^$/d' notes.txt	空行を削除して表示する
+awk '{print $1}' access.log	各行の1列目を表示する
+awk -F, '{print $2}' data.csv	CSVの2列目を表示する
+awk '{sum += $3} END {print sum}' sales.txt	3列目の合計を計算する
+awk 'NR > 1' data.csv	1行目（見出し）を飛ばして表示する
+awk 'length > 80' main.c	80文字を超える行を表示する
+paste -d, names.txt ages.txt	2つのファイルを横に連結する
+split -l 1000 big.csv part_	1000行ごとにファイルを分割する
+make 2>&1 | tee build.log	ビルドの出力を画面とファイルの両方に出す
+echo $PATH | tr ':' '\n'	PATHを1行ずつ見やすく表示する
+iconv -f SHIFT_JIS -t UTF-8 old.csv > new.csv	Shift_JISのファイルをUTF-8に変換する
+nkf -w --overwrite old.txt	ファイルの文字コードをUTF-8に変換する
+jq '.items[] | .name' data.json	JSONの配列からnameだけを取り出す
+jq . response.json	JSONを整形して表示する
+shasum -a 256 installer.dmg	ファイルのSHA-256ハッシュ値を計算する
+sha256sum ubuntu.iso	ファイルのSHA-256ハッシュ値を計算する（Linux）
+md5 file.zip	MD5ハッシュ値を計算する（macOS）
+chmod +x deploy.sh	スクリプトに実行権限を付ける
+chmod 755 script.sh	所有者は全権限、他は読み取りと実行にする
+chmod 644 index.html	所有者は読み書き、他は読み取りだけにする
+chmod 600 ~/.ssh/id_ed25519	秘密鍵を自分だけが読み書きできるようにする
+chmod -R g+w shared/	フォルダ内すべてにグループの書き込み権限を付ける
+chown alice:staff report.txt	ファイルの所有者とグループを変える
+sudo chown -R www-data:www-data /var/www	Webサーバーのファイルの所有者をまとめて変える
+ls -l /etc/hosts	ファイルの権限と所有者を確認する
+sudo !!	直前のコマンドを管理者権限で実行し直す
+sudo -u postgres psql	postgresユーザーとしてpsqlを起動する
+id	自分のユーザーIDと所属グループを表示する
+whoami	今のユーザー名を表示する
+xattr -d com.apple.quarantine app.zip	ダウンロードの隔離属性を外す（macOS）
+tar -czf backup.tar.gz Documents	フォルダをgzip圧縮したtarにまとめる
+tar -xzf backup.tar.gz	tar.gzファイルを展開する
+tar -tzf backup.tar.gz	tar.gzの中身を展開せずに一覧表示する
+tar -xzf site.tar.gz -C /var/www	展開先のフォルダを指定して展開する
+tar -cjf logs.tar.bz2 logs/	bzip2で圧縮してまとめる
+zip -r project.zip project/	フォルダをzipに圧縮する
+unzip archive.zip -d output	zipを指定したフォルダに展開する
+unzip -l archive.zip	zipの中身を一覧表示する
+gzip access.log	ファイルをgzipで圧縮する
+gunzip access.log.gz	gzipファイルを元に戻す
+zcat access.log.gz | grep "404"	圧縮したまま中身を検索する
+ditto -c -k --keepParent MyApp.app MyApp.zip	アプリをzipにまとめる（macOS）
+hdiutil attach installer.dmg	ディスクイメージをマウントする（macOS）
+ps aux	動いているすべてのプロセスを表示する
+ps aux | grep python	pythonのプロセスを探す
+pgrep -fl node	名前に一致するプロセスを探す
+top	CPUやメモリの使用状況を表示する
+top -o cpu	CPU使用率の高い順に表示する（macOS）
+htop	見やすい形でプロセスを表示する
+kill 12345	プロセス番号12345を終了させる
+kill -9 12345	プロセスを強制終了させる
+pkill -f "python app.py"	コマンドラインが一致するプロセスを終了させる
+killall Safari	名前が一致するアプリを終了させる
+jobs	このシェルで動いている作業を表示する
+fg %1	1番の作業を前面に戻す
+bg	停止中の作業を背景で再開する
+nohup ./server.sh &	ログアウト後も動き続けるように実行する
+time make	コマンドの実行時間を計る
+uptime	起動してからの時間と負荷を表示する
+uname -a	OSとカーネルの情報を表示する
+sw_vers	macOSのバージョンを表示する
+cat /etc/os-release	Linuxのディストリビューション情報を表示する
+hostname	コンピュータ名を表示する
+date "+%Y-%m-%d %H:%M"	日時を形式を指定して表示する
+free -h	メモリの使用量を表示する（Linux）
+vm_stat	メモリの使用状況を表示する（macOS）
+lsof -i :3000	3000番ポートを使っているプロセスを調べる
+lsof +D /Volumes/USB	フォルダを使用中のプロセスを調べる
+systemctl status nginx	nginxサービスの状態を確認する
+sudo systemctl restart nginx	nginxサービスを再起動する
+sudo systemctl enable docker	起動時にdockerが自動で動くようにする
+journalctl -u nginx -f	nginxのログをリアルタイムで表示する
+dmesg | tail	カーネルの最新メッセージを表示する
+crontab -e	定期実行の設定を編集する
+crontab -l	定期実行の設定を一覧表示する
+history | tail -20	最近実行したコマンドを20件表示する
+!grep	直前に実行したgrepのコマンドを再実行する
+sudo shutdown -h now	すぐに電源を切る
+caffeinate -t 3600	1時間スリープしないようにする（macOS）
+pmset -g batt	バッテリーの状態を表示する（macOS）
+diskutil list	接続されているディスクを一覧表示する（macOS）
+lsblk	ディスクとパーティションを一覧表示する（Linux）
+mount | grep /Volumes	マウント中のボリュームを確認する
+softwareupdate -l	利用できるアップデートを確認する（macOS）
+defaults write com.apple.finder AppleShowAllFiles -bool true	Finderで隠しファイルを表示する設定にする
+watch -n 5 df -h	5秒ごとにディスク容量を表示し続ける
+ping -c 4 example.com	サーバーと4回通信できるか確認する
+curl https://example.com	Webページの内容を取得して表示する
+curl -I https://example.com	レスポンスのヘッダーだけを表示する
+curl -O https://example.com/file.zip	ファイルを同じ名前でダウンロードする
+curl -L -o setup.sh https://example.com/install	リダイレクトをたどり名前を付けて保存する
+curl -s https://api.example.com/users/1 | jq .name	APIの結果から名前だけを取り出す
+curl -X POST -H "Content-Type: application/json" -d '{"name":"test"}' http://localhost:3000/api/items	JSONをPOSTで送信する
+wget https://example.com/data.csv	ファイルをダウンロードする
+ifconfig en0	ネットワーク装置en0の情報を表示する
+ip addr show	IPアドレスを表示する（Linux）
+ipconfig getifaddr en0	en0のIPアドレスだけを表示する（macOS）
+netstat -an | grep LISTEN	待ち受け中のポートを表示する
+ss -tlnp	待ち受け中のTCPポートとプロセスを表示する（Linux）
+nslookup example.com	ドメイン名からIPアドレスを調べる
+dig example.com +short	DNSの結果を短く表示する
+traceroute example.com	通信の経路を調べる
+host example.com	ドメインのIPアドレスを調べる
+nc -zv localhost 5432	ポート5432に接続できるか確認する
+sudo dscacheutil -flushcache	DNSキャッシュを消去する（macOS）
+python3 -m http.server 8000	今のフォルダを簡易Webサーバーで公開する
+ssh user@192.168.1.10	SSHでサーバーに接続する
+ssh -p 2222 user@example.com	ポート番号を指定してSSH接続する
+ssh -i ~/.ssh/id_ed25519 user@example.com	鍵ファイルを指定してSSH接続する
+ssh-keygen -t ed25519 -C "me@example.com"	新しいSSH鍵を作る
+ssh-copy-id user@example.com	公開鍵をサーバーに登録する
+ssh-add ~/.ssh/id_ed25519	鍵をSSHエージェントに登録する
+ssh -L 8080:localhost:80 user@example.com	手元の8080番をサーバーの80番に転送する
+ssh user@example.com "df -h"	サーバーでコマンドを1つだけ実行する
+scp report.pdf user@example.com:~/docs/	ファイルをサーバーに送る
+scp user@example.com:/var/log/app.log .	サーバーからファイルを取ってくる
+scp -r dist/ user@example.com:/var/www/	フォルダごとサーバーに送る
+rsync -av src/ backup/	フォルダを差分だけ同期する
+rsync -av --delete src/ backup/	元にないファイルを消して完全に同期する
+rsync -avz -e ssh site/ user@example.com:/var/www/site/	SSH経由で圧縮しながら同期する
+rsync -av --exclude "node_modules" app/ backup/	特定のフォルダを除いて同期する
+rsync -avn src/ backup/	実際には同期せず何が変わるか確認する
+sftp user@example.com	SFTPでサーバーに接続する
+git init	今のフォルダをGitで管理し始める
+git clone https://github.com/example/app.git	リポジトリを手元に複製する
+git status	変更されたファイルの状態を確認する
+git status -s	変更状態を短く表示する
+git add .	すべての変更をコミット対象にする
+git add -p	変更を部分ごとに確認しながら追加する
+git commit -m "Fix login bug"	メッセージを付けてコミットする
+git commit --amend	直前のコミットを修正する
+git log --oneline	コミット履歴を1行ずつ表示する
+git log --oneline --graph --all	全ブランチの履歴を図で表示する
+git log -p main.py	ファイルの変更履歴を差分付きで表示する
+git log --author="Taro" --since="2 weeks ago"	特定の人の最近のコミットを表示する
+git diff	まだaddしていない変更を表示する
+git diff --staged	addした変更を表示する
+git diff main..feature	2つのブランチの差を表示する
+git branch	ブランチの一覧を表示する
+git branch -d feature/login	ブランチを削除する
+git switch -c feature/search	新しいブランチを作って切り替える
+git switch main	mainブランチに切り替える
+git restore index.html	ファイルの変更を取り消す
+git restore --staged app.js	addを取り消す（変更は残す）
+git merge feature/search	ブランチを今のブランチに取り込む
+git rebase main	今のブランチをmainの先頭に付け替える
+git pull	リモートの変更を取り込む
+git pull --rebase origin main	リモートのmainを取り込み自分の変更を後ろに付け替える
+git push origin main	mainブランチをリモートに送る
+git push -u origin feature/search	ブランチを送り追跡設定をする
+git fetch --prune	リモートの情報を更新し消えたブランチを整理する
+git remote -v	リモートの一覧を表示する
+git remote add origin git@github.com:example/app.git	リモートを登録する
+git stash	作業中の変更を一時退避する
+git stash pop	退避した変更を戻す
+git tag v1.0.0	タグを付ける
+git reset --soft HEAD~1	直前のコミットを取り消して変更は残す
+git reset --hard HEAD	未コミットの変更をすべて捨てる
+git revert a1b2c3d	コミットを打ち消す新しいコミットを作る
+git cherry-pick a1b2c3d	別のブランチのコミットを取り込む
+git blame main.py	各行を最後に変更した人とコミットを表示する
+git show HEAD	最新のコミットの内容を表示する
+git clean -fd	追跡していないファイルとフォルダを削除する
+git config --global user.name "Taro Yamada"	コミットに使う名前を設定する
+git grep "TODO"	Gitで管理しているファイルから検索する
+brew install wget	Homebrewでwgetを入れる
+brew update && brew upgrade	Homebrew本体と入っているものを更新する
+brew list	Homebrewで入れたものを一覧表示する
+brew services start postgresql	PostgreSQLをサービスとして起動する
+sudo apt update	パッケージの一覧を更新する（Debian系）
+sudo apt install -y git	gitを確認なしでインストールする
+sudo apt upgrade	入っているパッケージを更新する
+apt search ffmpeg	パッケージを検索する
+sudo dpkg -i app_1.0_amd64.deb	debファイルをインストールする
+dpkg -l | grep python	入っているパッケージを確認する
+pip install requests	Pythonのライブラリを入れる
+pip install -r requirements.txt	必要なライブラリをまとめて入れる
+pip freeze > requirements.txt	入っているライブラリの一覧を保存する
+python3 -m venv .venv	Pythonの仮想環境を作る
+source .venv/bin/activate	仮想環境を有効にする
+deactivate	仮想環境を終了する
+npm install	package.jsonのライブラリを入れる
+npm install --save-dev eslint	開発用のライブラリを追加する
+npm run build	package.jsonのbuildスクリプトを実行する
+docker ps	動いているコンテナを表示する
+docker compose up -d	コンテナを背景でまとめて起動する
+docker compose logs -f web	webコンテナのログを表示し続ける
+docker exec -it web bash	コンテナの中でシェルを開く
+echo $HOME	ホームディレクトリの場所を表示する
+export PATH="$HOME/bin:$PATH"	PATHの先頭にフォルダを追加する
+export EDITOR=vim	既定のエディタをvimにする
+env | grep LANG	言語関係の環境変数を表示する
+source ~/.zshrc	設定ファイルを読み込み直す
+alias ll="ls -lah"	よく使うコマンドに別名を付ける
+ls > files.txt	結果をファイルに書き込む（上書き）
+echo "done" >> log.txt	ファイルの末尾に追記する
+./build.sh 2> error.log	エラー出力だけをファイルに保存する
+./build.sh > build.log 2>&1	通常の出力とエラーを同じファイルに保存する
+command -v node >/dev/null && echo "installed"	nodeが入っていればinstalledと表示する
+mkdir logs && cd logs	フォルダを作れたらそこへ移動する
+make || echo "build failed"	失敗したときだけメッセージを表示する
+for f in *.png; do echo "$f"; done	pngファイルの名前を1つずつ表示する
+man grep	grepの使い方を表示する
+pbcopy < ~/.ssh/id_ed25519.pub	公開鍵をクリップボードにコピーする（macOS）
+pbpaste > clip.txt	クリップボードの内容をファイルに保存する（macOS）
+screencapture -i shot.png	範囲を選んで画面を撮る（macOS）
+code .	今のフォルダをVS Codeで開く
+vim ~/.zshrc	vimで設定ファイルを編集する
+sudo nano /etc/hosts	hostsファイルを管理者権限で編集する
