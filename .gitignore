@@ -1,0 +1,6 @@
+build/
+build-*/
+dist/
+.DS_Store
+# テストが作業フォルダに書き出すファイル
+tc_test_*

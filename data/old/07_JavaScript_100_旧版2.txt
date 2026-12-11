@@ -1,0 +1,100 @@
+const items = [];	空の配列を定数として宣言する
+let count = 0;	値を変更できる変数を宣言する
+console.log(`Total: ${total}`);	テンプレート文字列で値を埋め込んで表示する
+console.error("Failed to load", error);	エラーとしてログを出す
+if (user && user.isAdmin) {	ユーザーが存在し管理者かを調べる
+const name = user?.profile?.name ?? "guest";	途中がなくても安全に取り出し既定値を使う
+const label = count > 0 ? "has items" : "empty";	条件で値を切り替える
+for (const item of items) {	配列の要素を1つずつ取り出す
+for (const [key, value] of Object.entries(obj)) {	オブジェクトのキーと値を繰り返す
+items.forEach((item, index) => console.log(index, item));	番号付きで要素を表示する
+const doubled = numbers.map((n) => n * 2);	各要素を2倍した配列を作る
+const active = users.filter((u) => u.active);	条件に合う要素だけを取り出す
+const total = prices.reduce((sum, p) => sum + p, 0);	配列の合計を求める
+const found = users.find((u) => u.id === id);	条件に合う最初の要素を探す
+const index = list.findIndex((x) => x.done);	条件に合う最初の位置を探す
+const hasError = results.some((r) => !r.ok);	1つでも条件に合うか調べる
+const allDone = tasks.every((t) => t.done);	すべてが条件に合うか調べる
+if (tags.includes("urgent")) {	配列に値が含まれるか調べる
+users.sort((a, b) => a.age - b.age);	年齢の小さい順に並べ替える
+const sorted = [...names].sort();	元の配列を変えずに並べ替える
+const merged = [...listA, ...listB];	2つの配列をつなげる
+const copy = { ...settings, theme: "dark" };	オブジェクトをコピーして一部を変える
+const { id, name, email } = user;	オブジェクトから必要な値を取り出す
+const [first, ...rest] = queue;	先頭とそれ以外に分ける
+const unique = [...new Set(tags)];	重複を除いた配列を作る
+const keys = Object.keys(config);	オブジェクトのキー一覧を取得する
+const text = words.join(", ");	配列をカンマ区切りの文字列にする
+const parts = line.trim().split(",");	前後の空白を除きカンマで分割する
+const slug = title.toLowerCase().replaceAll(" ", "-");	タイトルをURL用の文字列にする
+const padded = String(num).padStart(3, "0");	数字を0埋めで3桁にする
+const price = Number(input.value);	入力値を数値に変換する
+const id = parseInt(params.get("id"), 10);	URLのパラメータを整数に変換する
+const formatted = amount.toLocaleString("ja-JP");	数値を3桁区切りにする
+const rounded = Math.round(value * 100) / 100;	小数第2位までに丸める
+const dice = Math.floor(Math.random() * 6) + 1;	1から6のランダムな整数を作る
+function add(a, b) {	2つの引数を受け取る関数を定義する
+const greet = (name = "guest") => `Hello, ${name}`;	既定値付きのアロー関数を定義する
+function sum(...numbers) {	いくつでも引数を受け取る関数を定義する
+export default function App() {	既定のエクスポートとして関数を公開する
+export const API_URL = "https://api.example.com";	定数を他のファイルに公開する
+import { useState, useEffect } from "react";	Reactのフックを読み込む
+import fs from "node:fs/promises";	Node.jsのファイル操作を読み込む
+const data = JSON.parse(text);	JSON文字列をオブジェクトに変換する
+const body = JSON.stringify(payload, null, 2);	オブジェクトを整形したJSON文字列にする
+const res = await fetch("/api/users");	APIからデータを取得する
+if (!res.ok) throw new Error(`HTTP ${res.status}`);	通信が失敗したらエラーにする
+const users = await res.json();	レスポンスをJSONとして読み取る
+await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body });	JSONをPOSTで送る
+async function loadUsers() {	非同期関数を定義する
+try {	エラーが起きるかもしれない処理を始める
+} catch (error) {	エラーを受け取って処理する
+} finally {	成功しても失敗しても最後に行う処理
+const [a, b] = await Promise.all([fetchA(), fetchB()]);	2つの処理を同時に実行して待つ
+await new Promise((resolve) => setTimeout(resolve, 1000));	1秒待つ
+setTimeout(() => showMessage(), 3000);	3秒後に処理を実行する
+const timer = setInterval(update, 1000);	1秒ごとに処理を繰り返す
+clearInterval(timer);	繰り返し処理を止める
+const button = document.querySelector("#submit");	IDで要素を取得する
+const rows = document.querySelectorAll(".row");	クラスで要素をまとめて取得する
+button.addEventListener("click", handleClick);	クリックされたときの処理を登録する
+form.addEventListener("submit", (e) => e.preventDefault());	フォーム送信の既定動作を止める
+input.addEventListener("input", (e) => setQuery(e.target.value));	入力のたびに値を受け取る
+title.textContent = "Saved";	要素の文字を書き換える
+menu.classList.toggle("open");	クラスの付け外しを切り替える
+element.style.display = "none";	要素を非表示にする
+const li = document.createElement("li");	新しいli要素を作る
+list.appendChild(li);	要素をリストの末尾に追加する
+link.setAttribute("href", url);	属性の値を設定する
+const value = input.value.trim();	入力欄の値を空白を除いて取得する
+localStorage.setItem("theme", "dark");	ブラウザに設定を保存する
+const theme = localStorage.getItem("theme") ?? "light";	保存した設定を読み込む
+const params = new URLSearchParams(location.search);	URLのクエリを解析する
+window.scrollTo({ top: 0, behavior: "smooth" });	ページの先頭へなめらかに移動する
+const now = new Date();	現在の日時を取得する
+const today = now.toISOString().slice(0, 10);	今日の日付をYYYY-MM-DDにする（UTC）
+const elapsed = Date.now() - start;	経過時間をミリ秒で求める
+class User {	Userクラスを定義する
+constructor(name, email) {	オブジェクトを作るときの初期化処理
+this.name = name;	インスタンスに名前を保存する
+class Admin extends User {	Userを継承したクラスを定義する
+static create(data) {	クラスから直接呼べるメソッドを定義する
+const [count, setCount] = useState(0);	Reactで状態を持つ
+useEffect(() => { loadUsers(); }, []);	最初の表示時に1回だけ実行する
+return <button onClick={() => setCount(count + 1)}>{count}</button>;	クリックで数が増えるボタンを返す
+{items.map((item) => <li key={item.id}>{item.name}</li>)}	配列をリスト要素に変換して表示する
+const express = require("express");	Expressを読み込む（CommonJS）
+app.get("/api/items", (req, res) => res.json(items));	GETで一覧をJSONで返す
+app.listen(3000, () => console.log("listening on 3000"));	3000番ポートでサーバーを起動する
+const text = await fs.readFile("data.txt", "utf8");	ファイルを文字列として読む
+await fs.writeFile("out.json", JSON.stringify(data));	ファイルに書き込む
+const port = process.env.PORT || 3000;	環境変数からポート番号を読む
+process.exit(1);	エラーとしてプログラムを終了する
+if (typeof value === "string") {	値が文字列か調べる
+if (Array.isArray(data)) {	値が配列か調べる
+const isEmpty = Object.keys(obj).length === 0;	オブジェクトが空か調べる
+const re = /^[\w.-]+@[\w.-]+\.\w+$/;	メールアドレスの形を表す正規表現
+if (!re.test(email)) return false;	形式に合わなければfalseを返す
+switch (action.type) {	値によって処理を分ける
+case "add":	値がaddのときの処理
+default:	どれにも当てはまらないときの処理

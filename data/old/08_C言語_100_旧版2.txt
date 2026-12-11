@@ -1,0 +1,100 @@
+#include <stdio.h>	標準入出力の機能を読み込む
+#include <stdlib.h>	メモリ確保などの機能を読み込む
+#include <string.h>	文字列操作の機能を読み込む
+#include <stdint.h>	大きさの決まった整数型を読み込む
+#include <stdbool.h>	bool型を使えるようにする
+#include <assert.h>	assertを使えるようにする
+#include "config.h"	自分で作ったヘッダを読み込む
+#define MAX_LEN 256	定数MAX_LENを256と定義する
+#define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))	配列の要素数を求めるマクロ
+int main(int argc, char *argv[])	コマンドライン引数を受け取るmain関数
+return 0;	正常終了を返す
+return EXIT_FAILURE;	異常終了を返す
+printf("Hello, world!\n");	文字列を表示して改行する
+printf("%d items\n", count);	整数を埋め込んで表示する
+printf("%.2f\n", average);	小数第2位まで表示する
+printf("%s: %d\n", name, score);	文字列と整数を表示する
+printf("%5d|%-10s|\n", id, name);	幅をそろえて表示する
+fprintf(stderr, "error: %s\n", msg);	エラー出力にメッセージを出す
+puts("done");	文字列を改行付きで表示する
+scanf("%d", &n);	キーボードから整数を読み込む
+if (fgets(line, sizeof(line), stdin) == NULL)	1行読み込み、入力の終わりか判定する
+line[strcspn(line, "\n")] = '\0';	末尾の改行を取り除く
+int numbers[10] = {0};	10個の整数配列を0で初期化する
+char name[64];	64バイトの文字配列を宣言する
+const char *message = "ok";	文字列定数を指すポインタを宣言する
+unsigned int flags = 0;	符号なし整数を宣言する
+uint32_t crc = 0xFFFFFFFFu;	32ビットの符号なし整数を宣言する
+size_t len = strlen(text);	文字列の長さを求める
+for (int i = 0; i < n; i++) {	0からn-1まで繰り返す
+for (size_t i = 0; i < ARRAY_SIZE(values); i++) {	配列の要素数だけ繰り返す
+while ((c = getchar()) != EOF) {	入力が終わるまで1文字ずつ読む
+do {	少なくとも1回は実行する繰り返し
+} while (retry < 3);	条件を満たすあいだ繰り返す
+if (x > 0 && y > 0) {	両方が正のときに処理する
+} else if (x == 0) {	前の条件に当てはまらずxが0のとき
+switch (command) {	値によって処理を分ける
+case 'q':	値がqのときの処理
+break;	繰り返しやswitchを抜ける
+continue;	繰り返しの次の回へ進む
+int max = (a > b) ? a : b;	大きい方の値を選ぶ
+int add(int a, int b)	2つの整数を足す関数の定義
+static int counter = 0;	このファイル内だけで使う変数
+void swap(int *a, int *b)	ポインタで2つの値を入れ替える関数
+int tmp = *a;	ポインタが指す値を取り出す
+*b = tmp;	ポインタが指す先に値を書き込む
+int *p = &value;	変数のアドレスをポインタに入れる
+node->next = NULL;	構造体ポインタのメンバに値を入れる
+struct point { int x; int y; };	座標を表す構造体を定義する
+typedef struct node Node;	構造体に短い別名を付ける
+typedef enum { RED, GREEN, BLUE } Color;	列挙型を定義する
+struct point pt = { .x = 10, .y = 20 };	メンバ名を指定して初期化する
+char *buf = malloc(size);	メモリを確保する
+if (buf == NULL) {	メモリ確保に失敗したか調べる
+int *list = calloc(n, sizeof(int));	0で初期化したメモリを確保する
+tmp = realloc(list, new_size * sizeof(*list));	確保したメモリの大きさを変える
+free(buf);	確保したメモリを解放する
+memset(buffer, 0, sizeof(buffer));	配列を0で埋める
+memcpy(dest, src, n);	nバイトをコピーする
+strncpy(dest, src, sizeof(dest) - 1);	長さを制限して文字列をコピーする
+snprintf(path, sizeof(path), "%s/%s", dir, name);	安全に文字列を組み立てる
+if (strcmp(cmd, "quit") == 0) {	文字列が等しいか比べる
+if (strncmp(line, "GET ", 4) == 0) {	先頭4文字が一致するか比べる
+char *pos = strchr(path, '/');	最初の/の位置を探す
+char *found = strstr(text, "error");	文字列の中からerrorを探す
+char *token = strtok(line, ",");	カンマで区切って最初の部分を取り出す
+int n = atoi(argv[1]);	引数の文字列を整数に変換する
+long value = strtol(str, &end, 10);	文字列を10進数の整数に変換する
+double d = strtod(str, NULL);	文字列を小数に変換する
+FILE *fp = fopen("data.txt", "r");	読み込み用にファイルを開く
+FILE *out = fopen("out.txt", "w");	書き込み用にファイルを開く
+if (fp == NULL) { perror("fopen"); return 1; }	開けなければ理由を表示して終了する
+while (fgets(line, sizeof(line), fp) != NULL) {	ファイルを1行ずつ読む
+fprintf(out, "%d,%s\n", id, name);	ファイルに1行書き込む
+size_t n = fread(buf, 1, sizeof(buf), fp);	ファイルからまとめて読み込む
+fwrite(buf, 1, n, out);	ファイルにまとめて書き込む
+fseek(fp, 0, SEEK_END);	ファイルの末尾に移動する
+long size = ftell(fp);	現在位置（ファイルサイズ）を取得する
+fclose(fp);	ファイルを閉じる
+qsort(values, n, sizeof(int), compare);	配列を並べ替える
+int compare(const void *a, const void *b)	qsortで使う比較関数
+return *(const int *)a - *(const int *)b;	2つの整数の大小を返す
+if (flags & FLAG_VERBOSE) {	フラグのビットが立っているか調べる
+flags |= FLAG_DEBUG;	フラグのビットを立てる
+flags &= ~FLAG_DEBUG;	フラグのビットを下ろす
+unsigned int high = value >> 8;	右に8ビットずらす
+assert(ptr != NULL);	条件が成り立たなければ止める
+#ifndef CONFIG_H	ヘッダの二重読み込みを防ぐ（開始）
+#endif	条件付きコンパイルの終わり
+#ifdef DEBUG	DEBUGが定義されているときだけ有効にする
+extern int verbose;	別のファイルで定義された変数を使う
+const int *ptr = values;	指す先を変更できないポインタ
+char **lines = malloc(count * sizeof(char *));	文字列ポインタの配列を確保する
+void (*callback)(int) = on_event;	関数ポインタを宣言する
+exit(EXIT_SUCCESS);	プログラムを正常終了する
+srand((unsigned)time(NULL));	乱数の種を現在時刻で初期化する
+int dice = rand() % 6 + 1;	1から6の乱数を作る
+time_t now = time(NULL);	現在時刻を取得する
+gcc -Wall -O2 -o app main.c	警告を有効にして最適化しコンパイルする
+gcc -g -fsanitize=address main.c	メモリの誤りを検出できるようにビルドする
+if (argc < 2) { fprintf(stderr, "usage: %s file\n", argv[0]); return 1; }	引数が足りなければ使い方を表示して終了する

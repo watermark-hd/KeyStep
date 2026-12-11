@@ -1,0 +1,100 @@
+sqlite3 shop.db	shop.db というデータベースファイルを開く（なければ新しく作る）。終わるときは .quit
+.tables	開いているデータベースのテーブルの名前を一覧表示する（. で始まるのは sqlite3 専用の命令）
+.schema users	users テーブルを作ったときの CREATE 文を表示する（列の名前と型を確かめる）
+.headers on	検索結果の1行目に列の名前を表示する（off で消す）
+.mode column	検索結果を列の幅をそろえて表示する（人が読みやすい形）
+.mode box	検索結果を罫線で囲んだ表の形で表示する（新しい版の sqlite3 で使える）
+.mode csv	検索結果をカンマ区切り（CSV）の形で表示する
+.import --csv members.csv users	members.csv の中身を users テーブルに取り込む（--csv：CSV として読む）
+.output tanaka_orders.csv	これ以降の検索結果を画面ではなく tanaka_orders.csv に書き出す
+.output stdout	結果の出力先を画面に戻す（stdout は画面への出力）
+.read schema.sql	schema.sql に書いた SQL をまとめて読み込んで実行する
+.dump users	users テーブルを、作り直せる SQL（CREATE と INSERT）の形で書き出す
+.backup backup_20261207.db	開いているデータベースを丸ごと別のファイルにバックアップする
+.databases	今開いているデータベースの名前とファイルの場所を表示する
+.indexes orders	orders テーブルに付いているインデックス（検索を速くする索引）の一覧を表示する
+.timer on	SQL を実行するたびにかかった時間を表示する（遅い SQL を探すときに使う）
+.quit	sqlite3 を終了する（.exit でも同じ）
+.help	sqlite3 で使える . で始まる命令の一覧と説明を表示する
+sqlite3 shop.db ".tables"	sqlite3 を開かずに、命令を1つだけ実行して結果を表示する
+sqlite3 -header -csv shop.db "SELECT * FROM users;" > users.csv	列名付き（-header）の CSV（-csv）で検索結果をファイルに保存する
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE);	users を作る。PRIMARY KEY：番号は自動で振られる、NOT NULL：空を禁止、UNIQUE：重複を禁止
+CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);	なければ logs を作る（DEFAULT：値を省いたら今の日時が入る）
+CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id), total INTEGER);	注文を作る。REFERENCES：user_id は users の id にある値だけを入れる（外部キー）
+ALTER TABLE users ADD COLUMN city TEXT;	users テーブルに住んでいる都市の列 city を追加する（既存の行は NULL になる）
+ALTER TABLE users RENAME COLUMN name TO full_name;	列の名前を name から full_name に変える
+ALTER TABLE logs RENAME TO app_logs;	テーブルの名前を logs から app_logs に変える
+DROP TABLE IF EXISTS temp_import;	temp_import テーブルがあれば削除する（IF EXISTS：なくてもエラーにしない）
+CREATE INDEX idx_orders_user_id ON orders(user_id);	user_id で探すのを速くする索引を作る（名前は idx_表_列 にすることが多い）
+CREATE UNIQUE INDEX idx_users_email ON users(email);	メールアドレスで速く探せて、しかも重複を許さない索引を作る
+CREATE VIEW tokyo_users AS SELECT * FROM users WHERE city = 'Tokyo';	東京のユーザーだけを見せる仮想の表（ビュー）を作る。SELECT * FROM tokyo_users で使う
+INSERT INTO users (name, email) VALUES ('yamada', 'yamada@example.com');	users に1行追加する。列名の並びと VALUES の値の並びを対応させる
+INSERT INTO users (name, email) VALUES ('tanaka', 'tanaka@example.com'), ('suzuki', 'suzuki@example.com');	( ) をカンマでつなげて、複数の行をまとめて追加する
+INSERT OR IGNORE INTO tags (name) VALUES ('python');	追加しようとして重複などで失敗したら、エラーにせず何もしない
+INSERT OR REPLACE INTO settings (key, value) VALUES ('theme', 'dark');	同じ key があれば行ごと置き換え、なければ追加する
+INSERT INTO settings (key, value) VALUES ('lang', 'ja') ON CONFLICT(key) DO UPDATE SET value = excluded.value;	key が重複したら value だけ更新する（UPSERT。excluded は入れようとした値）
+INSERT INTO archive_logs SELECT * FROM logs WHERE created_at < '2026-01-01';	SELECT で取り出した2026年より前のログを、そのまま別のテーブルに写す
+SELECT * FROM users;	users のすべての列（* はすべて）とすべての行を取り出す
+SELECT name, email FROM users;	name と email の列だけを取り出す（必要な列だけに絞ると速く、見やすい）
+SELECT * FROM users WHERE name = 'yamada';	名前が yamada の行だけを取り出す（WHERE：条件。文字列は ' ' で囲む）
+SELECT * FROM users WHERE city = 'Osaka' AND age >= 20;	大阪に住んでいて、かつ（AND）20歳以上のユーザーを取り出す
+SELECT * FROM users WHERE city = 'Tokyo' OR city = 'Osaka';	東京または（OR）大阪に住んでいるユーザーを取り出す
+SELECT * FROM users WHERE name LIKE 'ta%';	名前が ta で始まるユーザーを取り出す（% は何文字でもよい部分。tanaka などが一致）
+SELECT * FROM users WHERE email LIKE '%@example.com';	メールアドレスが @example.com で終わるユーザーを取り出す
+SELECT * FROM orders WHERE status IN ('paid', 'shipped');	状態が paid か shipped のどちらかの注文を取り出す（IN：一覧のどれか）
+SELECT * FROM orders WHERE total BETWEEN 1000 AND 5000;	金額が1000以上5000以下の注文を取り出す（両端の値も含む）
+SELECT * FROM users WHERE deleted_at IS NULL;	deleted_at が空（NULL）、つまり削除されていない行を取り出す（= NULL では探せない）
+SELECT * FROM orders ORDER BY created_at DESC;	注文を作成日時の新しい順に並べる（DESC：大きい順、ASC：小さい順）
+SELECT * FROM products ORDER BY price ASC, name;	価格の安い順に並べ、同じ価格なら名前の順に並べる
+SELECT * FROM logs ORDER BY id DESC LIMIT 10;	id の大きい順に並べて先頭の10件だけ、つまり最新の10件を取り出す
+SELECT * FROM users ORDER BY id LIMIT 20 OFFSET 40;	先頭から40件飛ばして（OFFSET）20件取り出す。1ページ20件の3ページ目
+SELECT DISTINCT city FROM users;	重複を除いて都市の一覧を取り出す（DISTINCT：同じ値は1回だけ）
+SELECT name AS user_name FROM users;	結果の列に user_name という別名を付ける（AS：別名）
+SELECT COUNT(*) FROM users;	users の行数（ユーザーの人数）を数える
+SELECT COUNT(*) FROM orders WHERE user_id = 2;	user_id が2の人（たとえば tanaka）の注文の件数を数える
+SELECT COUNT(DISTINCT city) FROM users;	ユーザーが住んでいる都市が何種類あるかを数える
+SELECT SUM(total) FROM orders WHERE created_at >= '2026-12-01';	2026年12月1日以降の注文の金額の合計（売上）を求める
+SELECT AVG(score) FROM results WHERE subject = 'math';	数学の平均点を求める（AVG：平均）
+SELECT MAX(score), MIN(score) FROM results;	最高点（MAX）と最低点（MIN）をまとめて求める
+SELECT ROUND(AVG(price), 1) FROM products;	平均価格を小数第1位までに丸める（ROUND(値, 桁数)）
+SELECT city, COUNT(*) FROM users GROUP BY city;	都市ごとにまとめて（GROUP BY）、それぞれの人数を数える
+SELECT city, COUNT(*) AS n FROM users GROUP BY city ORDER BY n DESC;	都市ごとの人数に n という名前を付け、多い順に並べる
+SELECT user_id, SUM(total) FROM orders GROUP BY user_id HAVING SUM(total) > 10000;	ユーザーごとの合計が1万円を超える人だけ（HAVING：まとめた後の条件）
+SELECT date(created_at), COUNT(*) FROM orders GROUP BY date(created_at);	日時から日付だけを取り出し、日ごとの注文数を数える
+SELECT strftime('%Y-%m', created_at) AS month, SUM(total) FROM orders GROUP BY month;	日時を 2026-12 の形にして、月ごとの売上を求める
+SELECT u.name, o.total FROM orders o JOIN users u ON u.id = o.user_id;	注文に注文者の名前を付けて表示する（JOIN：ON の条件で表をつなぐ。o・u は短い別名）
+SELECT u.name, COUNT(o.id) FROM users u LEFT JOIN orders o ON o.user_id = u.id GROUP BY u.id;	注文が0件の人も含めて人ごとの注文数を数える（LEFT JOIN：左の表は全部残す）
+SELECT * FROM users WHERE id NOT IN (SELECT user_id FROM orders);	( ) の中の SELECT（副問い合わせ）で注文した人を求め、それ以外の人を取り出す
+SELECT * FROM products WHERE price > (SELECT AVG(price) FROM products);	平均価格を先に求め、それより高い商品を取り出す
+SELECT * FROM users u WHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id);	注文が1件でもある人を取り出す（EXISTS：中の SELECT が1行でもあれば真）
+UPDATE users SET email = 'tanaka@example.jp' WHERE name = 'tanaka';	tanaka のメールアドレスを書き換える。WHERE を忘れると全員が書き換わるので注意
+UPDATE products SET price = price * 1.1 WHERE category = 'food';	食品の価格を今の値の1.1倍（1割上げ）にする。右の price は変更前の値
+UPDATE users SET city = 'Nagoya', updated_at = CURRENT_TIMESTAMP WHERE id = 1;	id が1（yamada）の都市を名古屋にし、更新日時も記録する（カンマで複数の列）
+UPDATE tasks SET done = 1 WHERE due_date < date('now');	期限（due_date）が今日より前のタスクを完了（1）にする
+UPDATE users SET name = trim(name);	全員の名前の前後にある余計な空白を取り除く（trim：前後の空白を削る）
+UPDATE orders SET status = 'cancelled' WHERE status = 'pending' AND created_at < datetime('now', '-7 days');	7日以上前から保留中の注文を取り消しにする
+DELETE FROM users WHERE id = 10;	id が10の行を削除する。WHERE がないと全行が消えるので注意
+DELETE FROM logs WHERE created_at < datetime('now', '-30 days');	今から30日より前のログを削除する（datetime('now', '-30 days')：30日前の日時）
+DELETE FROM sessions;	sessions の全行を削除する（テーブル自体は残る。消すなら DROP TABLE）
+BEGIN;	トランザクションを始める。ここから COMMIT までの変更をひとまとまりとして扱う
+COMMIT;	BEGIN からの変更をまとめて確定する
+ROLLBACK;	BEGIN からの変更をすべて取り消して元に戻す（途中で失敗したときに使う）
+PRAGMA foreign_keys = ON;	外部キー（REFERENCES）の決まりを守らせる。SQLite では接続するたびに設定が必要
+PRAGMA table_info(users);	users の列の名前・型・NOT NULL か・既定値などを一覧表示する
+PRAGMA integrity_check;	データベースファイルが壊れていないかを調べる（問題なければ ok と出る）
+PRAGMA journal_mode = WAL;	書き込み方式を WAL にする。読み込みと書き込みを同時にしやすくなる
+VACUUM;	削除して空いた領域を整理し、データベースファイルを小さくする
+EXPLAIN QUERY PLAN SELECT * FROM users WHERE email = 'yamada@example.com';	SQL がどう実行されるかを表示する。USING INDEX と出れば索引が使われている
+SELECT name FROM sqlite_master WHERE type = 'table';	テーブル名の一覧を SQL で取り出す（sqlite_master はデータベースの目録）
+SELECT sqlite_version();	使っている SQLite の版を表示する
+SELECT datetime('now', 'localtime');	今の日時を日本時間などの地方時で表示する（'localtime' がないと世界標準時）
+SELECT name, length(name) FROM users;	名前と、その文字数を並べて表示する（length：文字数）
+SELECT upper(name), lower(email) FROM users;	名前を大文字（YAMADA）に、メールを小文字に変換して表示する
+SELECT substr(phone, 1, 3) FROM users;	電話番号の1文字目から3文字を取り出す（substr(文字列, 開始位置, 文字数)）
+SELECT replace(phone, '-', '') FROM users;	電話番号の - を空の文字に置き換えて、数字だけにする
+SELECT coalesce(nickname, name) FROM users;	ニックネームがあればそれを、空（NULL）なら名前を表示する（coalesce：最初の空でない値）
+SELECT name, CASE WHEN score >= 80 THEN 'A' WHEN score >= 60 THEN 'B' ELSE 'C' END FROM results;	80点以上は A、60点以上は B、それ以外は C と評価を付ける
+SELECT name || ' <' || email || '>' FROM users;	文字列をつなげて yamada <yamada@example.com> の形にする（|| は文字列の連結）
+SELECT json_extract(data, '$.user.name') FROM events;	JSON の文字列が入った data 列から、user の中の name を取り出す（$ は全体）
+SELECT last_insert_rowid();	直前の INSERT で追加した行の id を取り出す（追加した行に関連データを付けるときに使う）
+SELECT changes();	直前の UPDATE や DELETE で何行が変わったかを確かめる

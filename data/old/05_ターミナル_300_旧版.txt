@@ -1,0 +1,300 @@
+ls -la
+ls -lh
+ls -lt
+ls -a
+pwd -P
+cd ~
+cd ..
+cd -
+echo "$HOME"
+echo "$PATH"
+printf "%s\n" "$SHELL"
+uname -a
+uname -m
+df -h
+du -sh .
+ps aux
+top -l 1
+git status
+git log --oneline
+git branch -a
+git diff
+git remote -v
+git show HEAD
+python3 --version
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip list
+node --version
+npm --version
+clang --version
+command -v python3
+ssh user@example.com
+curl -I https://example.com
+ping -c 4 example.com
+dig example.com
+nslookup example.com
+tar -czf backup.tar.gz Documents
+tar -tzf backup.tar.gz
+unzip -l archive.zip
+find . -type f
+find . -type d
+grep -n "TODO" main.py
+awk '{print $1}' data.txt
+sed -n '1,10p' notes.txt
+sort names.txt | uniq -c
+ls -la | less
+history | tail -20
+date +%Y-%m-%d
+mkdir -p work/output
+cp -i notes.txt backup.txt
+mv -i draft.txt final.txt
+chmod u+x script.sh
+lsof -i :8080
+git log -5
+git diff --stat
+git ls-files
+git rev-parse --show-toplevel
+cat notes.txt
+head -n 5 notes.txt
+tail -n 10 notes.txt
+wc -l notes.txt
+file notes.txt
+grep -in "error" notes.txt
+less notes.txt
+ls -l notes.txt
+cksum notes.txt
+od -c notes.txt | head
+cat README.md
+head -n 6 README.md
+tail -n 11 README.md
+wc -l README.md
+file README.md
+grep -in "name" README.md
+less README.md
+ls -l README.md
+cksum README.md
+od -c README.md | head
+cat main.py
+head -n 7 main.py
+tail -n 12 main.py
+wc -l main.py
+file main.py
+grep -in "date" main.py
+less main.py
+ls -l main.py
+cksum main.py
+od -c main.py | head
+cat data.csv
+head -n 8 data.csv
+tail -n 13 data.csv
+wc -l data.csv
+file data.csv
+grep -in "total" data.csv
+less data.csv
+ls -l data.csv
+cksum data.csv
+od -c data.csv | head
+cat config.json
+head -n 9 config.json
+tail -n 14 config.json
+wc -l config.json
+file config.json
+grep -in "error" config.json
+less config.json
+ls -l config.json
+cksum config.json
+od -c config.json | head
+cat index.html
+head -n 10 index.html
+tail -n 15 index.html
+wc -l index.html
+file index.html
+grep -in "name" index.html
+less index.html
+ls -l index.html
+cksum index.html
+od -c index.html | head
+cat style.css
+head -n 11 style.css
+tail -n 16 style.css
+wc -l style.css
+file style.css
+grep -in "date" style.css
+less style.css
+ls -l style.css
+cksum style.css
+od -c style.css | head
+cat app.js
+head -n 12 app.js
+tail -n 17 app.js
+wc -l app.js
+file app.js
+grep -in "total" app.js
+less app.js
+ls -l app.js
+cksum app.js
+od -c app.js | head
+cat report.txt
+head -n 13 report.txt
+tail -n 18 report.txt
+wc -l report.txt
+file report.txt
+grep -in "error" report.txt
+less report.txt
+ls -l report.txt
+cksum report.txt
+od -c report.txt | head
+cat server.log
+head -n 14 server.log
+tail -n 19 server.log
+wc -l server.log
+file server.log
+grep -in "name" server.log
+less server.log
+ls -l server.log
+cksum server.log
+od -c server.log | head
+cat names.txt
+head -n 15 names.txt
+tail -n 20 names.txt
+wc -l names.txt
+file names.txt
+grep -in "date" names.txt
+less names.txt
+ls -l names.txt
+cksum names.txt
+od -c names.txt | head
+cat sample.txt
+head -n 16 sample.txt
+tail -n 21 sample.txt
+wc -l sample.txt
+file sample.txt
+grep -in "total" sample.txt
+less sample.txt
+ls -l sample.txt
+cksum sample.txt
+od -c sample.txt | head
+ls -lah ~/Documents
+du -sh ~/Documents
+find ~/Documents -type f -name "*.txt"
+ls -lt ~/Documents
+find ~/Documents -type d
+ls -lah ~/Downloads
+du -sh ~/Downloads
+find ~/Downloads -type f -name "*.txt"
+ls -lt ~/Downloads
+find ~/Downloads -type d
+ls -lah ~/Desktop
+du -sh ~/Desktop
+find ~/Desktop -type f -name "*.txt"
+ls -lt ~/Desktop
+find ~/Desktop -type d
+ls -lah ~/Pictures
+du -sh ~/Pictures
+find ~/Pictures -type f -name "*.txt"
+ls -lt ~/Pictures
+find ~/Pictures -type d
+ls -lah ~/Music
+du -sh ~/Music
+find ~/Music -type f -name "*.txt"
+ls -lt ~/Music
+find ~/Music -type d
+ls -lah ~/Movies
+du -sh ~/Movies
+find ~/Movies -type f -name "*.txt"
+ls -lt ~/Movies
+find ~/Movies -type d
+ls -lah ~/Projects
+du -sh ~/Projects
+find ~/Projects -type f -name "*.txt"
+ls -lt ~/Projects
+find ~/Projects -type d
+ls -lah ~/src
+du -sh ~/src
+find ~/src -type f -name "*.txt"
+ls -lt ~/src
+find ~/src -type d
+ls -lah ~/tests
+du -sh ~/tests
+find ~/tests -type f -name "*.txt"
+ls -lt ~/tests
+find ~/tests -type d
+ls -lah ~/logs
+du -sh ~/logs
+find ~/logs -type f -name "*.txt"
+ls -lt ~/logs
+find ~/logs -type d
+ls -lah ~/backup
+du -sh ~/backup
+find ~/backup -type f -name "*.txt"
+ls -lt ~/backup
+find ~/backup -type d
+ls -lah ~/public
+du -sh ~/public
+find ~/public -type f -name "*.txt"
+ls -lt ~/public
+find ~/public -type d
+ls -lah ~/assets
+du -sh ~/assets
+find ~/assets -type f -name "*.txt"
+ls -lt ~/assets
+find ~/assets -type d
+ls -lah ~/templates
+du -sh ~/templates
+find ~/templates -type f -name "*.txt"
+ls -lt ~/templates
+find ~/templates -type d
+ls -lah ~/scripts
+du -sh ~/scripts
+find ~/scripts -type f -name "*.txt"
+ls -lt ~/scripts
+find ~/scripts -type d
+ls -lah ~/config
+du -sh ~/config
+find ~/config -type f -name "*.txt"
+ls -lt ~/config
+find ~/config -type d
+pwd
+ls
+whoami
+hostname
+date
+cal
+uptime
+uname
+id
+groups
+env
+printenv
+history
+clear
+df
+du
+top
+ps
+free
+vm_stat
+sw_vers
+arch
+tty
+w
+last
+which
+whereis
+man
+echo
+printf
+cat
+head
+tail
+less
+more
+sort
+uniq
+wc
+cut
+tr
+sed
+awk
+grep

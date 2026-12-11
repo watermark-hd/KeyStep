@@ -1,0 +1,100 @@
+const members = ["yamada", "tanaka"];	配列を定数 members に入れる（const は入れ直しできないが、中身の追加はできる）
+let count = 0;	後で値を入れ直せる変数 count を作る（入れ直さないなら const を使う）
+console.log(`Total: ${total} yen`);	` ` で囲んだテンプレート文字列に ${ } で値を埋め込み、表示する
+console.error("Failed to load users:", error);	エラーとしてログを出す（開発者ツールで赤く表示される）
+if (user && user.isAdmin) {	user が存在し、かつ（&&）管理者なら { } の中を実行する
+const nickname = user?.profile?.nickname ?? "guest";	途中が空でもエラーにせず（?.）、結果が空なら "guest" を使う（??）
+const label = count > 0 ? `${count} items` : "empty";	条件 ? 真のとき : 偽のとき（三項演算子）。件数があれば件数、なければ empty
+for (const name of members) {	配列 members の要素を1つずつ name に入れて繰り返す（of：要素を取り出す）
+for (const [key, value] of Object.entries(config)) {	オブジェクトのキーと値を組にして1つずつ取り出す
+members.forEach((name, i) => console.log(i + 1, name));	各要素と番号（0から）を受け取って、1から始まる番号付きで表示する
+const doubled = prices.map((p) => p * 2);	各要素に関数を当てはめた新しい配列を作る（=> はアロー関数）
+const active = users.filter((u) => u.active);	関数が true を返した要素だけを集めた新しい配列を作る
+const total = prices.reduce((sum, p) => sum + p, 0);	0 から始めて各要素を sum に足していき、合計を求める
+const tanaka = users.find((u) => u.name === "tanaka");	名前が tanaka の最初の要素を取り出す（なければ undefined）。=== は厳密な比較
+const index = tasks.findIndex((t) => t.done);	条件に合う最初の要素の位置（0から）を求める（なければ -1）
+const hasError = results.some((r) => !r.ok);	1つでも ok でないものがあれば true（some：どれか1つ）
+const allDone = tasks.every((t) => t.done);	すべての要素が完了していれば true（every：すべて）
+if (tags.includes("urgent")) {	配列 tags に "urgent" が含まれていれば { } の中を実行する
+users.sort((a, b) => a.age - b.age);	年齢の小さい順に並べ替える（引き算の結果が負なら a が前）。元の配列が変わる
+const sorted = [...members].sort();	... で配列をコピーしてから並べ替える（元の配列は変えない）
+const all = [...teamA, ...teamB];	2つの配列の中身を広げて（...）1つの新しい配列にする
+const updated = { ...settings, theme: "dark" };	settings をコピーし、theme だけを "dark" にした新しいオブジェクトを作る
+const { name, email } = user;	user から name と email を同じ名前の定数に取り出す（分割代入）
+const [first, ...rest] = queue;	配列の先頭を first、残りすべてを rest に分けて取り出す
+const unique = [...new Set(tags)];	Set に入れて重複を除き、... で配列に戻す
+const keys = Object.keys(config);	オブジェクトのキーの名前を配列で取り出す
+const text = members.join(", ");	配列を ", " でつないで "yamada, tanaka" という文字列にする
+const cols = line.trim().split(",");	前後の空白を除き（trim）、カンマで区切った配列にする（split）
+const slug = "Hello World Post".toLowerCase().replaceAll(" ", "-");	小文字にして空白を - に置き換え、URL に使える hello-world-post にする
+const userId = String(42).padStart(5, "0");	文字列にして左を0で埋め、5桁の "00042" にする
+const price = Number(priceInput.value);	入力欄の値（いつも文字列）を数値に変換する
+const id = parseInt(params.get("id"), 10);	文字列を10進数の整数に変換する（"42abc" なら 42）
+const yen = amount.toLocaleString("ja-JP");	日本の書き方で3桁ごとにカンマを入れる（1234567 → "1,234,567"）
+const rounded = Math.round(value * 100) / 100;	100倍して四捨五入し、100で割って小数第2位までにする
+const dice = Math.floor(Math.random() * 6) + 1;	0以上1未満の乱数を6倍して切り捨て、1を足して1から6の整数にする
+function add(a, b) {	2つの引数 a と b を受け取る関数 add を定義する（return で結果を返す）
+const greet = (name = "guest") => `Hello, ${name}`;	引数を省くと "guest" になるアロー関数。1行なら { } と return を省ける
+function sum(...numbers) {	いくつでも引数を受け取れる関数（... を付けると numbers に配列で入る）
+export default function App() {	このファイルの代表として関数 App を公開する（import App from "./App" で使う）
+export const API_URL = "https://api.example.com";	定数を名前付きで公開する（import { API_URL } from "./config" で使う）
+import { useState, useEffect } from "react";	React から useState と useEffect を名前を指定して読み込む
+import fs from "node:fs/promises";	Node.js のファイル操作を、await で使える形で読み込む
+const data = JSON.parse(text);	JSON の文字列を JavaScript のオブジェクトに変換する
+const body = JSON.stringify({ name: "yamada", age: 30 });	オブジェクトを JSON の文字列に変換する（送信や保存に使う）
+const res = await fetch("/api/users/yamada");	サーバーの API からデータを取得し、応答が届くまで待つ（await）
+if (!res.ok) throw new Error(`HTTP ${res.status}`);	応答が成功（200番台）でなければ、状態コード付きでエラーを起こす
+const user = await res.json();	応答の本文を JSON として読み、オブジェクトにする（これも await が必要）
+await fetch("/api/users", { method: "POST", headers: { "Content-Type": "application/json" }, body });	JSON を POST で送る。headers で「中身は JSON」と伝える
+async function loadUsers() {	中で await を使える非同期の関数を定義する（呼び出すと Promise を返す）
+try {	エラーが起きるかもしれない処理を書き始める。エラーになったら catch に移る
+} catch (error) {	try の中で起きたエラーを error として受け取って処理する
+} finally {	成功しても失敗しても最後に必ず行う処理（読み込み中の表示を消すなど）
+const [users, orders] = await Promise.all([fetchUsers(), fetchOrders()]);	2つの通信を同時に始め、両方が終わるのを待って結果を受け取る
+await new Promise((resolve) => setTimeout(resolve, 1000));	1000ミリ秒（1秒）待ってから次へ進む
+setTimeout(() => showMessage("Saved"), 3000);	3000ミリ秒（3秒）後に1回だけ関数を実行する
+const timer = setInterval(updateClock, 1000);	1秒ごとに updateClock を繰り返し実行する（止めるための番号を timer に保存）
+clearInterval(timer);	setInterval で始めた繰り返しを止める
+const button = document.querySelector("#submit");	id が submit の要素を取り出す（CSS と同じ書き方。# は id、. は class）
+const rows = document.querySelectorAll(".row");	class が row の要素をすべて取り出す
+button.addEventListener("click", handleClick);	ボタンがクリックされたら関数 handleClick を実行するように登録する
+form.addEventListener("submit", (e) => e.preventDefault());	フォームを送信したときのページの読み込み直し（既定の動作）を止める
+input.addEventListener("input", (e) => search(e.target.value));	1文字入力されるたびに、入力欄の今の値で検索する
+title.textContent = `Welcome, ${user.name}`;	要素の文字を書き換える（textContent は HTML として解釈しないので安全）
+menu.classList.toggle("open");	class の open があれば外し、なければ付ける（メニューの開閉など）
+dialog.style.display = "none";	要素の CSS を直接変えて非表示にする
+const li = document.createElement("li");	新しい li 要素を作る（まだ画面には出ない）
+list.appendChild(li);	作った要素を list の最後に追加して画面に出す
+link.setAttribute("href", "/users/tanaka");	要素の属性 href の値を設定する
+const value = nameInput.value.trim();	入力欄の値を、前後の空白を除いて取り出す
+localStorage.setItem("theme", "dark");	ブラウザに "theme" という名前で値を保存する（閉じても残る）
+const theme = localStorage.getItem("theme") ?? "light";	保存した値を読み出し、なければ "light" を使う
+const params = new URLSearchParams(location.search);	URL の ?user=yamada&page=2 の部分を解析し、params.get("user") で取り出せるようにする
+window.scrollTo({ top: 0, behavior: "smooth" });	ページの一番上へなめらかにスクロールする
+const now = new Date();	今の日付と時刻を表す Date を作る
+const today = new Date().toISOString().slice(0, 10);	"2026-12-07" の形の日付を作る（世界標準時なので日本の朝はずれることに注意）
+const elapsed = Date.now() - startedAt;	始めてからの経過時間をミリ秒で求める（Date.now() は今の時刻の数値）
+class User {	User クラスを定義する（データと処理をまとめた設計図）
+constructor(name, email) {	new User("yamada", "yamada@example.com") で作るときに呼ばれる初期化の処理
+this.name = name;	受け取った name を、作るオブジェクト自身（this）の name に保存する
+class Admin extends User {	User の機能を引き継いだ（extends）Admin クラスを定義する
+static fromJSON(json) {	new しなくても User.fromJSON(...) のようにクラスから直接呼べるメソッド
+const [count, setCount] = useState(0);	React で値を覚える。count が今の値、setCount で変えると画面が描き直される
+useEffect(() => { loadUsers(); }, []);	最初に画面に表示されたときに1回だけ実行する（[ ] は「何が変わったら」の一覧）
+return <button onClick={() => setCount(count + 1)}>{count}</button>;	クリックで数が1増えるボタンを返す（JSX：HTML のように書ける）
+{users.map((u) => <li key={u.id}>{u.name}</li>)}	配列から li の一覧を作る（key は React が要素を見分けるための印）
+const express = require("express");	Web サーバーを作るライブラリ Express を読み込む（require は Node.js の古い書き方）
+app.get("/api/users/:name", (req, res) => res.json(findUser(req.params.name)));	/api/users/yamada への GET に JSON で答える（:name の部分は req.params.name）
+app.listen(3000, () => console.log("http://localhost:3000"));	3000番ポートでサーバーを起動し、起動したら URL を表示する
+const text = await fs.readFile("/home/yamada/memo.txt", "utf8");	ファイルを UTF-8 の文字列として読む
+await fs.writeFile("users.json", JSON.stringify(users, null, 2));	2文字の字下げで整えた JSON をファイルに書き込む
+const port = process.env.PORT || 3000;	環境変数 PORT があればその値、なければ3000を使う（|| は前が空なら後ろ）
+process.exit(1);	Node.js のプログラムを終了する（0 以外は失敗として伝わる）
+if (typeof value === "string") {	値の型が文字列かを調べる（typeof は "number" や "object" なども返す）
+if (Array.isArray(data)) {	値が配列かを調べる（配列も typeof では "object" になるため）
+const isEmpty = Object.keys(obj).length === 0;	キーが1つもない、つまり空のオブジェクトかを調べる
+const emailRe = /^[\w.-]+@[\w.-]+\.\w+$/;	メールアドレスの形の正規表現（^ は先頭、$ は末尾、+ は1文字以上）
+if (!emailRe.test(email)) return false;	形に合わなければ（!：否定）false を返して処理をやめる
+switch (action.type) {	action.type の値によって、合う case へ処理を分ける
+case "add":	値が "add" のときの処理（最後に break を書かないと次の case まで続く）
+default:	どの case にも当てはまらないときの処理

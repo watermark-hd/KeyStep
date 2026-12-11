@@ -1,0 +1,33 @@
+/*
+ * TypingApp.rc - Windows 版のリソース（アイコン・マニフェスト・版の情報）
+ */
+#pragma code_page(65001)
+#include <winver.h>
+#include "resource.h"
+#include "tc_version.h"
+
+IDI_APP ICON "TypingApp.ico"
+1 24 "TypingApp.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     TC_VER_MAJOR, TC_VER_MINOR, TC_VER_PATCH, 0
+PRODUCTVERSION  TC_VER_MAJOR, TC_VER_MINOR, TC_VER_PATCH, 0
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041104B0"
+        BEGIN
+            VALUE "FileDescription", "KeyStep（タイピング練習）"
+            VALUE "FileVersion", TC_APP_VERSION
+            VALUE "ProductName", "KeyStep"
+            VALUE "ProductVersion", TC_APP_VERSION
+            VALUE "OriginalFilename", "KeyStep.exe"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0411, 1200
+    END
+END

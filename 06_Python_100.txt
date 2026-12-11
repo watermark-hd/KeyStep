@@ -1,0 +1,100 @@
+print(f"Total: {total} yen")	f文字列で変数を埋め込んで表示する。" " の前に f を付け、{ } の中に変数名を書く
+name = input("Name: ")	「Name: 」と表示して入力を待ち、打たれた文字列（yamada など）を name に入れる
+age = int(input("Age: "))	入力は文字列なので、int() で整数に変換してから age に入れる
+if score >= 80:	score が80以上なら、次の字下げした行を実行する（行の最後の : を忘れない）
+elif score >= 60:	前の if に当てはまらず、60以上のとき（elif は else if の略）
+for i in range(1, 11):	i を1から10まで変えながら繰り返す（range の終わりの11は含まない）
+for i, user in enumerate(users, start=1):	1から始まる番号 i と、要素 user を同時に取り出して繰り返す
+for name, score in zip(names, scores):	2つのリストを先頭から組にして取り出す（"yamada" と 85 のように）
+for key, value in config.items():	辞書 config のキーと値を組にして1つずつ取り出す
+while retries < 3:	retries が3未満のあいだ繰り返す（中で retries += 1 などをしないと終わらない）
+squares = [x * x for x in range(10)]	0から9の2乗を並べたリストを1行で作る（リスト内包表記）
+evens = [n for n in numbers if n % 2 == 0]	2で割った余りが0、つまり偶数だけを取り出したリストを作る
+lengths = {name: len(name) for name in ["yamada", "tanaka"]}	名前をキー、文字数を値にした辞書を作る（辞書内包表記）
+unique_tags = sorted(set(tags))	set() で重複を取り除き、sorted() で並べ替えたリストにする
+users.sort(key=lambda u: u["age"])	辞書のリストを age の値で並べ替える（lambda：その場で作る小さな関数）
+top3 = sorted(scores, reverse=True)[:3]	大きい順に並べ（reverse=True）、先頭から3つを取り出す（[:3]）
+total = sum(prices)	リスト prices の数をすべて足した合計を求める
+average = sum(scores) / len(scores)	合計を個数（len）で割って平均を求める
+longest = max(names, key=len)	文字数（len）が最も大きい名前を取り出す
+text = ", ".join(["yamada", "tanaka"])	リストを ", " でつないで "yamada, tanaka" という1つの文字列にする
+cols = line.strip().split(",")	行の前後の空白と改行を除き（strip）、カンマで区切ってリストにする（split）
+nums = list(map(int, "10 20 30".split()))	空白で分けた各文字列に int を当てはめ、[10, 20, 30] にする
+if "error" in message.lower():	小文字にそろえて（lower）から "error" を含むか調べる（Error も見つかる）
+title = "sales_report_2026".replace("_", " ").title()	_ を空白に変え、単語の頭を大文字にする（Sales Report 2026）
+if filename.endswith(".csv"):	ファイル名が .csv で終わるかを調べる（先頭を調べるのは startswith）
+user_id = str(42).zfill(5)	数を文字列にし、左を0で埋めて5桁にする（"00042"）
+price_text = f"{price:,} yen"	3桁ごとにカンマを入れて表示する（1234567 → 1,234,567）
+rate_text = f"{rate:.1%}"	0.756 を小数1桁のパーセント 75.6% で表す（: の後ろは書式の指定）
+with open("/home/yamada/memo.txt", encoding="utf-8") as f:	文字コードを UTF-8 と指定して読むために開く。with を抜けると自動で閉じる
+lines = f.read().splitlines()	ファイル全体を読み、改行で区切った行のリストにする（改行文字は含まない）
+for line in f:	開いたファイルを1行ずつ読む（大きなファイルでもメモリを使いすぎない）
+with open("report.txt", "w", encoding="utf-8") as f:	書き込み用に開く（"w"：中身を消して書き直す）
+f.write(f"{name},{score}\n")	「yamada,85」のような1行を書き込む（\n で改行。write は自動で改行しない）
+with open("app.log", "a", encoding="utf-8") as f:	追記用に開く（"a"：今の中身の後ろに書き足す）
+from pathlib import Path	ファイルやフォルダの場所を扱う Path を読み込む（OS の違いを気にせず使える）
+for p in Path("/home/tanaka/logs").glob("*.log"):	tanaka の logs フォルダにある .log ファイルを1つずつ p に入れて処理する
+Path("output/2026/12").mkdir(parents=True, exist_ok=True)	途中のフォルダも含めて作る（parents）。すでにあってもエラーにしない（exist_ok）
+text = Path("README.md").read_text(encoding="utf-8")	ファイルの中身を開いて閉じるまでを1行で行い、文字列として読む
+if Path("config.json").exists():	config.json というファイルがあるかを調べる
+import csv	CSV を読み書きする標準のモジュールを読み込む
+reader = csv.DictReader(f)	1行目の見出しをキーにして読む。row["name"] のように列名で値を取り出せる
+writer = csv.writer(f)	開いたファイル f に CSV を書き込むための道具を作る
+writer.writerow(["id", "name", "email"])	リストの要素をカンマで区切った1行を書き込む
+import json	JSON を読み書きする標準のモジュールを読み込む
+data = json.load(f)	開いたファイルから JSON を読み、辞書やリストにする
+json.dump(data, f, ensure_ascii=False, indent=2)	JSON を書き出す。日本語を \u 形式にせずそのまま、2文字の字下げで見やすく
+payload = json.dumps({"name": "yamada", "age": 30})	辞書を JSON の文字列に変換する（dumps の s は string）
+timeout = config.get("timeout", 30)	キー timeout があればその値、なければ既定値30を使う（[ ] だとエラーになる）
+config.setdefault("retries", 3)	キー retries がなければ3を入れる。あれば何もしない
+del users["tanaka"]	辞書 users からキー "tanaka" の項目を削除する
+from collections import Counter	物の数を数えるのに便利な Counter を読み込む
+top5 = Counter(words).most_common(5)	単語ごとの出現回数を数え、多い順に上位5つを（単語, 回数）の組で取り出す
+from collections import defaultdict	ないキーを使ったとき自動で値を用意する辞書 defaultdict を読み込む
+groups = defaultdict(list)	ないキーには空のリストが自動で入る辞書を作る。groups["Tokyo"].append("yamada") がすぐ書ける
+def add(a, b):	2つの引数 a と b を受け取る関数 add を定義する（中身は次の行から字下げして書く）
+def greet(name="guest"):	引数を省くと name が "guest" になる関数を定義する（既定値）
+def total(*prices):	いくつでも引数を受け取れる関数（* を付けると prices にタプルでまとめて入る）
+def connect(host, **options):	port=22 のような名前付きの引数をまとめて辞書 options で受け取る
+def area(width: float, height: float) -> float:	引数と戻り値の型を書いた関数（型ヒント。読む人とエディタの助けになる）
+class User:	User クラスを定義する（ユーザーのデータと処理をひとまとめにする設計図）
+def __init__(self, name, email):	User("yamada", "yamada@example.com") で作るときに呼ばれる初期化の処理
+self.name = name	受け取った name を、作ったオブジェクト自身（self）の name に保存する
+def __str__(self):	print(user) で表示される文字列を決める特別なメソッド
+from dataclasses import dataclass	データを入れるだけのクラスを簡単に作る dataclass を読み込む
+@dataclass	次の class に付けると、__init__ などを自動で作ってくれる（@ はデコレーター）
+try:	失敗（例外）が起きるかもしれない処理を書き始める。失敗したら except に移る
+except FileNotFoundError:	try の中でファイルが見つからなかったときの処理
+except ValueError as e:	値が不正なときの例外を受け取り、e に入れる（print(e) で理由がわかる）
+finally:	成功しても失敗しても必ず最後に行う処理（ファイルを閉じるなど）
+raise ValueError(f"invalid user id: {user_id}")	わざと例外を起こし、呼び出した側に誤りを知らせる
+import os	環境変数やフォルダなど OS の機能を使うモジュールを読み込む
+api_key = os.environ.get("API_KEY")	環境変数 API_KEY を読み取る（なければ None）。鍵をコードに直接書かずに済む
+files = os.listdir("/home/yamada/projects")	yamada の projects フォルダにあるファイルとフォルダの名前をリストで取り出す
+import sys	実行中の Python やコマンドラインの情報を扱うモジュールを読み込む
+sys.exit(1)	プログラムを終了する。0 以外は「失敗」として呼び出し元に伝わる
+args = sys.argv[1:]	python3 app.py yamada tanaka の yamada 以降を取り出す（[0] はスクリプト名）
+import argparse	--count 3 のようなオプションを解析するモジュールを読み込む
+parser.add_argument("--count", type=int, default=1)	--count オプションを追加する。整数に変換し、省いたら1にする
+from datetime import datetime, timedelta	日時を表す datetime と、時間の長さを表す timedelta を読み込む
+now = datetime.now()	今の日付と時刻を取り出す
+stamp = now.strftime("%Y-%m-%d %H:%M")	日時を「2026-12-07 15:30」の形の文字列にする（%Y：年、%m：月）
+deadline = datetime.now() + timedelta(days=7)	今から7日後の日時を求める（timedelta で日数や時間を足し引きする）
+import re	正規表現（文字の並びのパターン）を使うモジュールを読み込む
+m = re.search(r"\d{3}-\d{4}", address)	「数字3桁-数字4桁」（郵便番号の形）を探す（\d：数字、r"" は \ をそのまま書く）
+emails = re.findall(r"[\w.]+@[\w.]+", text)	text の中のメールアドレスの形をすべて探し、リストで取り出す
+import random	乱数（でたらめな数）を扱うモジュールを読み込む
+leader = random.choice(["yamada", "tanaka", "suzuki"])	リストからランダムに1人選ぶ
+random.shuffle(cards)	リスト cards の順番をランダムに並べ替える（元のリストが変わる）
+import subprocess	Python から ls などの外部コマンドを実行するモジュールを読み込む
+result = subprocess.run(["ls", "-l", "/home/yamada"], capture_output=True, text=True)	コマンドを実行し、出力を文字列で受け取る（result.stdout に入る）
+import sqlite3	SQLite のデータベースを使う標準のモジュールを読み込む
+conn = sqlite3.connect("shop.db")	shop.db に接続する（なければ作られる）。cur = conn.cursor() で操作を始める
+cur.execute("SELECT * FROM users WHERE name = ?", ("tanaka",))	? の場所に値を安全に埋め込んで検索する（値は ( ,) のタプルで渡す）
+conn.commit()	INSERT や UPDATE の変更をデータベースに確定する（忘れると保存されない）
+import requests	Web と通信する人気のライブラリを読み込む（pip install requests が必要）
+r = requests.get("https://api.example.com/users/yamada", timeout=10)	URL のデータを取得する。10秒待っても応答がなければあきらめる
+r.raise_for_status()	応答が404や500などのエラーなら例外を起こす（失敗に気づけるように）
+import logging	動作の記録（ログ）を出力する標準のモジュールを読み込む
+logging.basicConfig(level=logging.INFO)	INFO 以上の重要さのログを表示するように設定する（DEBUG は出さない）
+if __name__ == "__main__":	このファイルを直接実行したときだけ下の処理を行う（import されたときは行わない）
