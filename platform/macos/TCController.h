@@ -66,6 +66,9 @@
     const tc_keyboard *keyboard;
     BOOL           keyboardShown;
 
+    /* 表示言語の設定（"auto"・"ja"・"en"）。変更は次回の起動から */
+    char           languageSetting[8];
+
     /* 履歴保存 */
     tc_history    *history;      /* 開けなかった場合は NULL（練習はできるが保存しない） */
     NSString      *historyError; /* 開けなかった理由（結果欄に表示する） */
@@ -81,6 +84,10 @@
 - (void)toggleKeyboard:(id)sender;
 - (void)useJISLayout:(id)sender;
 - (void)useUSLayout:(id)sender;
+/* 表示言語（「練習」メニュー → 「表示言語」） */
+- (void)useLanguageAuto:(id)sender;
+- (void)useLanguageJapanese:(id)sender;
+- (void)useLanguageEnglish:(id)sender;
 - (void)showAddProblem:(id)sender;
 - (void)openUserProblemFolder:(id)sender;
 /* 自作の問題フォルダ（なければ作る） */

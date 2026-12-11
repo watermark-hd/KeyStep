@@ -5,6 +5,7 @@
  * 自作の問題は %APPDATA%\TypingApp\problems\ に、付属の問題と同じ形式の
  * TXT（1行に1問、説明はタブで区切る）で保存する。メモ帳などで直接編集してもよい。
  */
+#include "tc_lang.h"
 #include "tc_win_windows.h"
 
 #include <commctrl.h>
@@ -125,7 +126,7 @@ static void reload_files(const wchar_t *select)
         }
     }
     {
-        wchar_t *w = tw_u2w("新しいジャンルを作る");
+        wchar_t *w = tw_u2w(tc_str(TS_ADD_NEW_GENRE));
         SendMessageW(ad.genre_combo, CB_ADDSTRING, 0, (LPARAM)w);
         free(w);
     }
@@ -203,7 +204,7 @@ static void add(void)
         goto done;
     }
     if (ad.dir == NULL) {
-        set_status("問題の保存場所が見つかりません。", 0);
+        set_status(tc_str(TS_ADD_NO_DIR), 0);
         goto done;
     }
     if (idx < 0 || idx >= ad.nfiles) {
@@ -214,7 +215,7 @@ static void add(void)
         }
         if (name == NULL || name[0] == 0) {
             free(name);
-            set_status("新しいジャンルの名前を入力してください。", 0);
+            set_status(tc_str(TS_ADD_NEED_NAME), 0);
             SetFocus(ad.name_edit);
             goto done;
         }
@@ -231,12 +232,12 @@ static void add(void)
         path = _wcsdup(ad.files[idx]);
     }
     if (problem[0] == 0) {
-        set_status("問題文を入力してください。", 0);
+        set_status(tc_str(TS_ADD_NEED_TEXT), 0);
         SetFocus(ad.problem_edit);
         goto done;
     }
     if (wcschr(problem, L'\t') != NULL) {
-        set_status("問題文にタブは使えません。", 0);
+        set_status(tc_str(TS_ADD_NO_TAB), 0);
         goto done;
     }
     upath = tw_w2u(path, -1);
@@ -251,7 +252,7 @@ static void add(void)
         for (i = 0; i < ps.count; i++) {
             if (strcmp(ps.items[i].utf8, uproblem) == 0) {
                 tc_problemset_free(&ps);
-                set_status("この問題はすでにあります。", 0);
+                set_status(tc_str(TS_ADD_EXISTS), 0);
                 goto done;
             }
         }
@@ -262,13 +263,13 @@ static void add(void)
     st = tc_problemset_append(upath, uproblem, (unote[0] != '\0') ? unote : NULL);
     if (st != TC_OK) {
         char buf[256];
-        snprintf(buf, sizeof(buf), "追加できませんでした（%s）。", tc_status_message(st));
+        snprintf(buf, sizeof(buf), tc_str(TS_ADD_FAILED), tc_status_message(st));
         set_status(buf, 0);
         goto done;
     }
     {
         char buf[128];
-        snprintf(buf, sizeof(buf), "追加しました（このジャンルは %u 問）。", (unsigned)(count + 1));
+        snprintf(buf, sizeof(buf), tc_str(TS_ADD_DONE), (unsigned)(count + 1));
         set_status(buf, 1);
     }
     SetWindowTextW(ad.problem_edit, L"");
@@ -384,7 +385,7 @@ static char *to_utf8(const char *data, size_t len, const char **enc)
 static int ask_open_path(wchar_t *file, DWORD size)
 {
     OPENFILENAMEW ofn;
-    wchar_t *filter = tw_u2w("テキストファイル (*.txt)|*.txt|すべてのファイル (*.*)|*.*||"), *p;
+    wchar_t *filter = tw_u2w(tc_str(TS_FILTER_TXT)), *p;
     int ok;
 
     if (filter == NULL) {
@@ -425,7 +426,7 @@ static void import_file(void)
     char msg[512];
 
     if (ad.dir == NULL) {
-        set_status("問題の保存場所が見つかりません。", 0);
+        set_status(tc_str(TS_ADD_NO_DIR), 0);
         return;
     }
     if (!ask_open_path(src, MAX_PATH * 2)) {
@@ -433,12 +434,12 @@ static void import_file(void)
     }
     raw = read_all(src, &len, &too_big);
     if (raw == NULL) {
-        set_status(too_big ? "ファイルが大きすぎます（8MB まで）。" : "ファイルを読み込めませんでした。", 0);
+        set_status(too_big ? tc_str(TS_ADD_TOO_BIG) : tc_str(TS_ADD_READ_FAILED), 0);
         goto done;
     }
     text = to_utf8(raw, len, &enc);
     if (text == NULL) {
-        set_status("ファイルの文字コードを判別できませんでした。", 0);
+        set_status(tc_str(TS_ADD_ENCODING), 0);
         goto done;
     }
 
@@ -461,7 +462,7 @@ static void import_file(void)
             safe_file_name(name);
         }
         if (name == NULL || name[0] == 0) {
-            set_status("新しいジャンルの名前を入力してください。", 0);
+            set_status(tc_str(TS_ADD_NEED_NAME), 0);
             goto done;
         }
         plen = wcslen(ad.dir) + wcslen(name) + 8;
@@ -474,14 +475,16 @@ static void import_file(void)
             char *q;
             wchar_t *wq, *wt;
             uname = tw_w2u(name, -1);
-            q = (char *)malloc(strlen(uname != NULL ? uname : "") + 256);
+            q = (char *)malloc(strlen(uname != NULL ? uname : "") + 512);
             if (q == NULL) {
                 goto done;
             }
-            sprintf(q, "「%s」というジャンルはすでにあります。\nこのジャンルに、まだない問題だけを追加しますか？",
-                    uname != NULL ? uname : "");
+            /* 「すでにあります」の文と「追加しますか」の問いを改行でつなぐ */
+            sprintf(q, tc_str(TS_ADD_GENRE_EXISTS), uname != NULL ? uname : "");
+            strcat(q, "\n");
+            strcat(q, tc_str(TS_ADD_GENRE_EXISTS_ASK));
             wq = tw_u2w(q);
-            wt = tw_u2w("TXTファイルを読み込む");
+            wt = tw_u2w(tc_str(TS_ADD_IMPORT_TITLE));
             free(q);
             if (MessageBoxW(ad.win, wq, wt, MB_YESNO | MB_ICONQUESTION) != IDYES) {
                 free(wq);
@@ -510,10 +513,10 @@ static void import_file(void)
     }
     if (st == TC_OK) {
         if (skipped > 0) {
-            snprintf(msg, sizeof(msg), "「%s」に %u 問を読み込みました（%s。重複などで %u 行は飛ばしました）。",
+            snprintf(msg, sizeof(msg), tc_str(TS_IMPORT_DONE_SKIP),
                      uname, (unsigned)added, enc, (unsigned)skipped);
         } else {
-            snprintf(msg, sizeof(msg), "「%s」に %u 問を読み込みました（%s）。", uname, (unsigned)added, enc);
+            snprintf(msg, sizeof(msg), tc_str(TS_IMPORT_DONE), uname, (unsigned)added, enc);
         }
         set_status(msg, 1);
         SetWindowTextW(ad.name_edit, L"");
@@ -523,14 +526,14 @@ static void import_file(void)
         }
     } else if (st == TC_ERR_EMPTY) {
         if (skipped > 0) {
-            snprintf(msg, sizeof(msg), "追加できる問題がありませんでした（%u 行はすでにあるか、読めない文字を含みます）。",
+            snprintf(msg, sizeof(msg), tc_str(TS_IMPORT_NONE_DUP),
                      (unsigned)skipped);
         } else {
-            snprintf(msg, sizeof(msg), "追加できる問題がありませんでした（空のファイルです）。");
+            snprintf(msg, sizeof(msg), tc_str(TS_IMPORT_NONE_EMPTY));
         }
         set_status(msg, 0);
     } else {
-        snprintf(msg, sizeof(msg), "読み込めませんでした（%s）。", tc_status_message(st));
+        snprintf(msg, sizeof(msg), tc_str(TS_IMPORT_FAILED), tc_status_message(st));
         set_status(msg, 0);
     }
 
@@ -595,40 +598,35 @@ static LRESULT CALLBACK add_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 
 static void build(void)
 {
-    HWND w = ad.win = tw_tool_window(ad.inst, ADD_CLASS, add_proc, ad.owner, "問題を追加", 600, 350);
+    HWND w = ad.win = tw_tool_window(ad.inst, ADD_CLASS, add_proc, ad.owner, tc_str(TS_ADD_TITLE), 600, 350);
 
     ad.problem_font = tw_font((const wchar_t *const[]){ L"Meiryo", L"Yu Gothic", L"MS Gothic", NULL }, 17, 0);
 
-    tw_child(w, L"STATIC", "ジャンル", SS_LEFT, 0, ad.ui, 20, 22, 80, 20);
+    tw_child(w, L"STATIC", tc_str(TS_LABEL_GENRE), SS_LEFT, 0, ad.ui, 20, 22, 80, 20);
     ad.genre_combo = tw_child(w, WC_COMBOBOXW, "", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, ID_GENRE_SEL,
                               ad.ui, 100, 18, 250, 300);
-    tw_child(w, L"STATIC", "名前", SS_LEFT, 0, ad.ui, 366, 22, 44, 20);
+    tw_child(w, L"STATIC", tc_str(TS_ADD_NAME), SS_LEFT, 0, ad.ui, 366, 22, 44, 20);
     ad.name_edit = tw_child(w, L"EDIT", "", ES_AUTOHSCROLL | WS_TABSTOP, 0, ad.ui, 410, 18, 170, 26);
 
-    tw_child(w, L"STATIC", "問題文", SS_LEFT, 0, ad.ui, 20, 66, 80, 20);
+    tw_child(w, L"STATIC", tc_str(TS_ADD_TEXT), SS_LEFT, 0, ad.ui, 20, 66, 80, 20);
     ad.problem_edit = tw_child(w, L"EDIT", "", ES_AUTOHSCROLL | WS_TABSTOP, 0, ad.problem_font,
                                100, 60, 480, 32);
 
-    tw_child(w, L"STATIC", "説明", SS_LEFT, 0, ad.ui, 20, 108, 80, 20);
+    tw_child(w, L"STATIC", tc_str(TS_NOTE), SS_LEFT, 0, ad.ui, 20, 108, 80, 20);
     ad.note_edit = tw_child(w, L"EDIT", "", ES_AUTOHSCROLL | WS_TABSTOP, 0, ad.ui, 100, 104, 480, 26);
-    ad.hint = tw_child(w, L"STATIC", "説明は省略できます（例：ファイルの一覧を詳しく表示する）",
+    ad.hint = tw_child(w, L"STATIC", tc_str(TS_ADD_NOTE_HINT),
                        SS_LEFT | SS_NOPREFIX, 0, ad.small, 100, 134, 480, 18);
 
     ad.status = tw_child(w, L"STATIC", "", SS_LEFT | SS_NOPREFIX, 0, ad.ui, 20, 166, 440, 20);
-    tw_child(w, L"BUTTON", "追加", BS_DEFPUSHBUTTON | WS_TABSTOP, IDOK, ad.ui, 476, 160, 104, 30);
+    tw_child(w, L"BUTTON", tc_str(TS_ADD_BUTTON), BS_DEFPUSHBUTTON | WS_TABSTOP, IDOK, ad.ui, 476, 160, 104, 30);
 
     ad.guide = tw_child(w, L"STATIC",
-        "追加した問題は、メイン画面のジャンルに「（自作）」として表示されます。\r\n"
-        "「TXTファイルを読み込む…」で、ほかのTXTファイルの問題をまとめて登録できます。"
-        "上で選んだジャンルに追加し、「新しいジャンルを作る」のときは名前の欄（空ならファイル名）の"
-        "ジャンルを作ります。書き方：1行に1問。説明を付けるときは「問題文」「タブ」「説明」の順です"
-        "（UTF-8・Shift_JIS のどちらでも読めます）。\r\n"
-        "修正や削除は「問題のフォルダを開く」から、メモ帳などで直接編集できます。",
+        tc_str(TS_ADD_HELP_WIN),
         SS_LEFT | SS_NOPREFIX, 0, ad.small, 20, 200, 560, 100);
 
-    tw_child(w, L"BUTTON", "TXTファイルを読み込む…", BS_PUSHBUTTON | WS_TABSTOP, ID_IMPORT, ad.ui,
+    tw_child(w, L"BUTTON", tc_str(TS_ADD_IMPORT), BS_PUSHBUTTON | WS_TABSTOP, ID_IMPORT, ad.ui,
              20, 308, 200, 30);
-    tw_child(w, L"BUTTON", "問題のフォルダを開く", BS_PUSHBUTTON | WS_TABSTOP, ID_FOLDER, ad.ui, 228, 308, 180, 30);
+    tw_child(w, L"BUTTON", tc_str(TS_ADD_OPEN_FOLDER), BS_PUSHBUTTON | WS_TABSTOP, ID_FOLDER, ad.ui, 228, 308, 180, 30);
 }
 
 void tw_add_init(HINSTANCE inst, HWND owner, HFONT ui, HFONT small, const wchar_t *user_dir,

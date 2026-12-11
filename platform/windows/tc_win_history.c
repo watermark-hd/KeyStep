@@ -4,6 +4,7 @@
  * Mac 版（platform/macos/TCHistoryController.m / TCChartView.m）と同じ構成にする。
  * 集計はすべて共通コア（tc_history_*）で行い、ここでは表示と操作だけを扱う。
  */
+#include "tc_lang.h"
 #include "tc_win_windows.h"
 
 #include <commctrl.h>
@@ -75,20 +76,20 @@ static void practice_name(char *buf, size_t size, const char *practice, uint32_t
 {
     if (strcmp(practice, "timed") == 0) {
         if (limit_ms % 60000 == 0) {
-            snprintf(buf, size, "%u分間測定", (unsigned)(limit_ms / 60000));
+            snprintf(buf, size, tc_str(TS_HIST_TIMED_MIN), (unsigned)(limit_ms / 60000));
         } else {
-            snprintf(buf, size, "%u秒測定", (unsigned)(limit_ms / 1000));
+            snprintf(buf, size, tc_str(TS_HIST_TIMED_SEC), (unsigned)(limit_ms / 1000));
         }
     } else if (strcmp(practice, "weak") == 0) {
-        snprintf(buf, size, "苦手克服");
+        snprintf(buf, size, tc_str(TS_PRACTICE_WEAK));
     } else {
-        snprintf(buf, size, "自由練習");
+        snprintf(buf, size, tc_str(TS_PRACTICE_FREE));
     }
 }
 
 static const char *judge_name(const char *judge)
 {
-    return (strcmp(judge, "free") == 0) ? "誤入力も残す" : "誤入力で止める";
+    return (strcmp(judge, "free") == 0) ? tc_str(TS_JUDGE_FREE) : tc_str(TS_JUDGE_STRICT);
 }
 
 /* 「1時間23分」「12分」 */
@@ -96,11 +97,11 @@ static void duration_text(char *buf, size_t size, int64_t ms)
 {
     int64_t min = ms / 60000;
     if (min >= 60) {
-        snprintf(buf, size, "%d時間%d分", (int)(min / 60), (int)(min % 60));
+        snprintf(buf, size, tc_str(TS_DUR_HM), (int)(min / 60), (int)(min % 60));
     } else if (min > 0) {
-        snprintf(buf, size, "%d分", (int)min);
+        snprintf(buf, size, tc_str(TS_DUR_M), (int)min);
     } else {
-        snprintf(buf, size, "%d秒", (int)(ms / 1000));
+        snprintf(buf, size, tc_str(TS_DUR_S), (int)(ms / 1000));
     }
 }
 
@@ -222,7 +223,7 @@ static void draw_plot(HDC dc, RECT area, const char *title, const char *unit, do
     SelectObject(dc, ch.small_font);
     small_h = text_size(dc, "0").cy;
     if (show_avg) {
-        char *legend = sfmt("━ %s　┅ 直近%d点の移動平均", title, TC_TREND_AVERAGE_POINTS);
+        char *legend = sfmt(tc_str(TS_CHART_LEGEND), title, TC_TREND_AVERAGE_POINTS);
         text_at(dc, area.left + tw_px(160), area.top + tw_px(4), legend, gray);
         free(legend);
     }
@@ -266,14 +267,14 @@ static void draw_plot(HDC dc, RECT area, const char *title, const char *unit, do
     if (goal >= ymin && goal <= ymax) {
         COLORREF red = RGB(217, 51, 51);
         int y = y_for(goal, ymin, ymax, &plot);
-        SIZE sz = text_size(dc, "目標");
+        SIZE sz = text_size(dc, tc_str(TS_CHART_GOAL));
         pen = dash_pen(red, tw_px(1) > 1 ? tw_px(1) : 1, 6, 4);
         old = (HPEN)SelectObject(dc, pen);
         MoveToEx(dc, plot.left, y, NULL);
         LineTo(dc, plot.right, y);
         SelectObject(dc, old);
         DeleteObject(pen);
-        text_at(dc, plot.right - sz.cx - tw_px(2), y - sz.cy - 1, "目標", red);
+        text_at(dc, plot.right - sz.cx - tw_px(2), y - sz.cy - 1, tc_str(TS_CHART_GOAL), red);
     }
 
     /* 移動平均（破線） */
@@ -394,8 +395,8 @@ static void chart_render(HDC dc, RECT b)
         }
         top.bottom = b.top + half;
         bottom.top = b.top + half;
-        draw_plot(dc, top, "入力速度（文字/分）", "", 0, cpm_top, 0, 1, RGB(38, 115, 217), ch.goal_cpm);
-        draw_plot(dc, bottom, "正確性", "%", acc_bottom, 100, 1, 0, RGB(51, 158, 89), ch.goal_acc);
+        draw_plot(dc, top, tc_str(TS_CHART_SPEED), "", 0, cpm_top, 0, 1, RGB(38, 115, 217), ch.goal_cpm);
+        draw_plot(dc, bottom, tc_str(TS_ACCURACY), "%", acc_bottom, 100, 1, 0, RGB(51, 158, 89), ch.goal_acc);
     }
 }
 
@@ -481,7 +482,7 @@ static void reload_conditions(void)
 
     SendMessageW(hs.cond_combo, CB_RESETCONTENT, 0, 0);
     {
-        wchar_t *w = tw_u2w("すべての記録（グラフは条件を選ぶと表示）");
+        wchar_t *w = tw_u2w(tc_str(TS_HIST_ALL_RECORDS));
         SendMessageW(hs.cond_combo, CB_ADDSTRING, 0, (LPARAM)w);
         free(w);
     }
@@ -491,7 +492,7 @@ static void reload_conditions(void)
         char *s;
         wchar_t *w;
         practice_name(pn, sizeof(pn), c->practice, c->time_limit_ms);
-        s = sfmt("%s／%s／%s（%d回）", c->genre, pn, judge_name(c->judge), (int)c->sessions);
+        s = sfmt(tc_str(TS_HIST_CONDITION_ITEM), c->genre, pn, judge_name(c->judge), (int)c->sessions);
         w = tw_u2w(s);
         SendMessageW(hs.cond_combo, CB_ADDSTRING, 0, (LPARAM)w);
         free(w);
@@ -563,7 +564,7 @@ static void fill_list(const tc_history_row *rows, size_t n)
             snprintf(buf, sizeof(buf), "%.1f%%", v);
         }
         tw_list_set(hs.list, row, 5, buf);
-        snprintf(buf, sizeof(buf), "%.0f秒", (double)r->stats.elapsed_ms / 1000.0);
+        snprintf(buf, sizeof(buf), tc_str(TS_SECONDS_0), (double)r->stats.elapsed_ms / 1000.0);
         tw_list_set(hs.list, row, 6, buf);
         snprintf(buf, sizeof(buf), "%u", (unsigned)r->stats.completed);
         tw_list_set(hs.list, row, 7, buf);
@@ -583,7 +584,7 @@ static void reload_data(void)
     size_t n = 0;
 
     if (hs.h == NULL) {
-        tw_set_text(hs.totals, "履歴を開けなかったため表示できません。");
+        tw_set_text(hs.totals, tc_str(TS_HIST_CANNOT_OPEN));
         chart_set(NULL, 0, "");
         return;
     }
@@ -594,8 +595,8 @@ static void reload_data(void)
         char *s;
         duration_text(dur, sizeof(dur), tot.elapsed_ms);
         grouped(chars, tot.correct_chars);
-        s = sfmt("%sの累計　練習 %d 回　　練習時間 %s　　正しく入力した文字 %s 文字",
-                 (cond != NULL) ? "この条件" : "すべて", (int)tot.sessions, dur, chars);
+        s = sfmt(tc_str(TS_HIST_TOTALS),
+                 (cond != NULL) ? tc_str(TS_HIST_THIS_CONDITION) : tc_str(TS_HIST_ALL), (int)tot.sessions, dur, chars);
         tw_set_text(hs.totals, s);
         free(s);
     }
@@ -604,11 +605,11 @@ static void reload_data(void)
 
     /* 成長曲線 */
     if (cond == NULL) {
-        chart_set(NULL, 0, "条件を選ぶと成長曲線を表示します（条件の違う記録どうしは比べません）");
+        chart_set(NULL, 0, tc_str(TS_HIST_CHART_PICK));
     } else {
         int period = (int)SendMessageW(hs.period_combo, CB_GETCURSEL, 0, 0);
         tc_history_trend(hs.h, cond, (tc_period)(period < 0 ? 0 : period), &pts, &n);
-        chart_set(pts, n, "まだ表示できる記録がありません（10秒以上の練習が対象です）");
+        chart_set(pts, n, tc_str(TS_HIST_CHART_EMPTY));
         tc_history_free(pts);
     }
 
@@ -680,15 +681,19 @@ static void save_goal(void)
     g.has_accuracy = (ra == 1);
     if (rc < 0 || ra < 0 ||
         (g.has_cpm && (g.cpm <= 0 || g.cpm > 2000)) || (g.has_accuracy && (g.accuracy <= 0 || g.accuracy > 100))) {
-        set_status("目標は 速度 1〜2000 文字/分、正確性 1〜100 % の数字で入力してください");
+        {
+            char *s = sfmt(tc_str(TS_GOAL_INVALID));   /* 表の文字列は %% を含むので書式を通す */
+            set_status(s);
+            free(s);
+        }
         return;
     }
     if (tc_history_set_goal(hs.h, cond->set_id, &g) == TC_OK) {
-        char *s = sfmt("%s の目標を保存しました（同じジャンルの練習すべてに使います）", cond->genre);
+        char *s = sfmt(tc_str(TS_GOAL_SAVED), cond->genre);
         set_status(s);
         free(s);
     } else {
-        set_status("目標を保存できませんでした");
+        set_status(tc_str(TS_GOAL_SAVE_FAILED));
     }
     reload_goal();
 }
@@ -740,19 +745,19 @@ static void export_history(int json)
     }
     strftime(date, sizeof(date), "%Y%m%d", localtime(&now));
     name = sfmt("typing_history_%s.%s", date, json ? "json" : "csv");
-    path = json ? ask_save_path(name, "JSON ファイル (*.json)|*.json|すべてのファイル (*.*)|*.*||", L"json")
-                : ask_save_path(name, "CSV ファイル (*.csv)|*.csv|すべてのファイル (*.*)|*.*||", L"csv");
+    path = json ? ask_save_path(name, tc_str(TS_FILTER_JSON), L"json")
+                : ask_save_path(name, tc_str(TS_FILTER_CSV), L"csv");
     free(name);
     if (path == NULL) {
         return;
     }
     st = json ? tc_history_export_json(hs.h, path) : tc_history_export_csv(hs.h, path);
     if (st == TC_OK) {
-        char *s = sfmt("書き出しました：%s", path);
+        char *s = sfmt(tc_str(TS_EXPORTED), path);
         set_status(s);
         free(s);
     } else {
-        char *s = sfmt("書き出せませんでした（%s）", tc_status_message(st));
+        char *s = sfmt(tc_str(TS_EXPORT_FAILED), tc_status_message(st));
         set_status(s);
         free(s);
     }
@@ -801,12 +806,12 @@ static LRESULT CALLBACK history_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 
 static void build(void)
 {
-    static const char *const cols[] = {
-        "日時", "ジャンル", "方式", "判定", "速度(文字/分)", "正確性", "時間", "完了", "誤入力"
+    const char *const cols[] = {
+        tc_str(TS_COL_TIME), tc_str(TS_LABEL_GENRE), tc_str(TS_LABEL_PRACTICE), tc_str(TS_LABEL_JUDGE), tc_str(TS_COL_SPEED), tc_str(TS_ACCURACY), tc_str(TS_COL_ELAPSED), tc_str(TS_COL_COMPLETED), tc_str(TS_COL_MISSES)
     };
     static const int widths[] = { 136, 104, 88, 106, 92, 64, 56, 44, 56 };
     static const int right[] = { 0, 0, 0, 0, 1, 1, 1, 1, 1 };
-    static const char *const periods[] = { "1回ごと", "日別", "週別（月曜始まり）", "月別" };
+    const char *const periods[] = { tc_str(TS_PERIOD_EACH), tc_str(TS_PERIOD_DAY), tc_str(TS_PERIOD_WEEK), tc_str(TS_PERIOD_MONTH) };
     WNDCLASSEXW wc;
     HWND w;
     int i;
@@ -824,13 +829,13 @@ static void build(void)
     ch.small_font = tw_font((const wchar_t *const[]){ L"Meiryo UI", L"Yu Gothic UI", L"MS UI Gothic", NULL }, 11, 0);
     ch.message_font = tw_font((const wchar_t *const[]){ L"Meiryo UI", L"Yu Gothic UI", L"MS UI Gothic", NULL }, 14, 0);
 
-    w = hs.win = tw_tool_window(hs.inst, HISTORY_CLASS, history_proc, hs.owner, "練習の履歴", 840, 640);
+    w = hs.win = tw_tool_window(hs.inst, HISTORY_CLASS, history_proc, hs.owner, tc_str(TS_HIST_TITLE), 840, 640);
 
     /* 条件と期間 */
-    tw_child(w, L"STATIC", "条件", SS_LEFT, 0, hs.ui, 20, 20, 40, 20);
+    tw_child(w, L"STATIC", tc_str(TS_HIST_CONDITION), SS_LEFT, 0, hs.ui, 20, 20, 40, 20);
     hs.cond_combo = tw_child(w, WC_COMBOBOXW, "", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, ID_COND,
                              hs.ui, 60, 16, 470, 300);
-    tw_child(w, L"STATIC", "期間", SS_LEFT, 0, hs.ui, 550, 20, 40, 20);
+    tw_child(w, L"STATIC", tc_str(TS_HIST_PERIOD), SS_LEFT, 0, hs.ui, 550, 20, 40, 20);
     hs.period_combo = tw_child(w, WC_COMBOBOXW, "", CBS_DROPDOWNLIST | WS_TABSTOP, ID_PERIOD,
                                hs.ui, 590, 16, 230, 200);
     for (i = 0; i < 4; i++) {
@@ -842,11 +847,11 @@ static void build(void)
 
     /* 累計と目標（問題セットごと） */
     hs.totals = tw_child(w, L"STATIC", "", SS_LEFT | SS_NOPREFIX | SS_ENDELLIPSIS, 0, hs.ui, 20, 54, 470, 20);
-    tw_child(w, L"STATIC", "目標　速度", SS_RIGHT, 0, hs.ui, 494, 54, 116, 20);
+    tw_child(w, L"STATIC", tc_str(TS_HIST_GOAL_SPEED), SS_RIGHT, 0, hs.ui, 494, 54, 116, 20);
     hs.goal_cpm = tw_child(w, L"EDIT", "", ES_AUTOHSCROLL | WS_TABSTOP, 0, hs.ui, 614, 50, 52, 24);
-    tw_child(w, L"STATIC", "正確性", SS_RIGHT, 0, hs.ui, 668, 54, 58, 20);
+    tw_child(w, L"STATIC", tc_str(TS_ACCURACY), SS_RIGHT, 0, hs.ui, 668, 54, 58, 20);
     hs.goal_acc = tw_child(w, L"EDIT", "", ES_AUTOHSCROLL | WS_TABSTOP, 0, hs.ui, 730, 50, 40, 24);
-    hs.goal_btn = tw_child(w, L"BUTTON", "設定", BS_PUSHBUTTON | WS_TABSTOP, ID_GOAL_SAVE, hs.ui, 774, 49, 50, 26);
+    hs.goal_btn = tw_child(w, L"BUTTON", tc_str(TS_HIST_GOAL_SET), BS_PUSHBUTTON | WS_TABSTOP, ID_GOAL_SAVE, hs.ui, 774, 49, 50, 26);
 
     /* 成長曲線 */
     hs.chart = CreateWindowExW(0, CHART_CLASS, L"", WS_CHILD | WS_VISIBLE,
@@ -856,8 +861,8 @@ static void build(void)
     hs.list = tw_list(w, hs.ui, 20, 354, 800, 232, cols, widths, right, 9);
 
     /* 書き出し */
-    tw_child(w, L"BUTTON", "CSVに書き出す…", BS_PUSHBUTTON | WS_TABSTOP, ID_CSV, hs.ui, 20, 600, 160, 28);
-    tw_child(w, L"BUTTON", "JSONに書き出す…", BS_PUSHBUTTON | WS_TABSTOP, ID_JSON, hs.ui, 188, 600, 160, 28);
+    tw_child(w, L"BUTTON", tc_str(TS_EXPORT_CSV), BS_PUSHBUTTON | WS_TABSTOP, ID_CSV, hs.ui, 20, 600, 160, 28);
+    tw_child(w, L"BUTTON", tc_str(TS_EXPORT_JSON), BS_PUSHBUTTON | WS_TABSTOP, ID_JSON, hs.ui, 188, 600, 160, 28);
     hs.status = tw_child(w, L"STATIC", "", SS_LEFT | SS_NOPREFIX | SS_PATHELLIPSIS, 0, hs.small,
                          360, 606, 460, 18);
 }

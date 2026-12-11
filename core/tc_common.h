@@ -26,7 +26,7 @@ typedef enum {
     TC_ERR_VERSION   /* 履歴データベースがこのアプリより新しい版で作られている */
 } tc_status;
 
-/* エラー内容を日本語で返す（UI表示用、UTF-8） */
+/* エラー内容を今の表示言語で返す（UI表示用、UTF-8。tc_lang.h を参照） */
 const char *tc_status_message(tc_status st);
 
 #ifdef __cplusplus

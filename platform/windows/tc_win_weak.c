@@ -4,6 +4,7 @@
  * Mac 版（platform/macos/TCWeakController.m）と同じ構成にする。
  * 集計は共通コア（tc_weak_*）で行い、ここでは表示だけを扱う。
  */
+#include "tc_lang.h"
 #include "tc_win_windows.h"
 #include "tc_win_keyboard.h"
 
@@ -81,11 +82,11 @@ static void char_name(char *buf, uint32_t cp)
 {
     size_t n;
     if (cp == ' ') {
-        strcpy(buf, "スペース");
+        strcpy(buf, tc_str(TS_SPACE));
         return;
     }
     if (cp == 0x3000) {
-        strcpy(buf, "全角スペース");
+        strcpy(buf, tc_str(TS_FULLWIDTH_SPACE));
         return;
     }
     n = tc_utf8_encode(cp, buf);
@@ -158,7 +159,7 @@ static void update_heatmap(void)
             }
         }
         tw_keyboard_levels(wk.kb_view, lv, (const char *const *)texts, 1);
-        tw_keyboard_caption(wk.kb_view, "キーごとの誤入力率");
+        tw_keyboard_caption(wk.kb_view, tc_str(TS_WEAK_KB_CAPTION));
         for (i = 0; i < kb->count; i++) {
             free(texts[i]);
         }
@@ -182,7 +183,7 @@ static void fill_lists(void)
         char_name(buf, c->cp);
         tw_list_set(wk.char_list, row, 0, buf);
         if (c->attempts < TC_WEAK_MIN_ATTEMPTS) {
-            tw_list_set(wk.char_list, row, 1, "不足");
+            tw_list_set(wk.char_list, row, 1, tc_str(TS_LOW_DATA));
         } else {
             rate_text(buf, sizeof(buf), c->attempts, c->misses);
             tw_list_set(wk.char_list, row, 1, buf);
@@ -192,13 +193,13 @@ static void fill_lists(void)
         if (c->confused_with != 0) {
             char nm[16];
             char_name(nm, c->confused_with);
-            snprintf(buf, sizeof(buf), "→ %s（%lld）", nm, (long long)c->confused_count);
+            snprintf(buf, sizeof(buf), tc_str(TS_CONFUSED_ITEM), nm, (long long)c->confused_count);
             tw_list_set(wk.char_list, row, 3, buf);
         }
         if (wk.days != 0 && c->prev_attempts >= TC_WEAK_MIN_ATTEMPTS && c->attempts >= TC_WEAK_MIN_ATTEMPTS) {
             double d = tc_weak_rate(c->attempts, c->misses) - tc_weak_rate(c->prev_attempts, c->prev_misses);
             rate_text(a, sizeof(a), c->prev_attempts, c->prev_misses);
-            snprintf(buf, sizeof(buf), "%s（%s）", a, (d < -0.05) ? "改善" : (d > 0.05) ? "悪化" : "同じ");
+            snprintf(buf, sizeof(buf), tc_str(TS_PREV_ITEM), a, (d < -0.05) ? tc_str(TS_CMP_BETTER) : (d > 0.05) ? tc_str(TS_CMP_WORSE) : tc_str(TS_CMP_SAME));
             tw_list_set(wk.char_list, row, 4, buf);
         }
     }
@@ -212,7 +213,7 @@ static void fill_lists(void)
         int row = (int)i;
         tw_list_set(wk.prob_list, row, 0, p->text);
         if (p->attempts < TC_WEAK_MIN_ATTEMPTS) {
-            tw_list_set(wk.prob_list, row, 1, "不足");
+            tw_list_set(wk.prob_list, row, 1, tc_str(TS_LOW_DATA));
         } else {
             rate_text(b, sizeof(b), p->attempts, p->misses);
             tw_list_set(wk.prob_list, row, 1, b);
@@ -243,7 +244,7 @@ static void reload_data(void)
     wk.days = PERIOD_DAYS[(pi < 0 || pi > 2) ? 1 : pi];
 
     if (wk.h == NULL) {
-        tw_set_text(wk.summary, "履歴を開けなかったため分析できません。");
+        tw_set_text(wk.summary, tc_str(TS_WEAK_CANNOT_OPEN));
         fill_lists();
         return;
     }
@@ -252,7 +253,7 @@ static void reload_data(void)
     }
     st = tc_weak_analyze(wk.h, set_id, wk.days, (int64_t)time(NULL), &wk.rep);
     if (st != TC_OK) {
-        char *s = sfmt("分析できませんでした（%s）。", tc_status_message(st));
+        char *s = sfmt(tc_str(TS_WEAK_FAILED), tc_status_message(st));
         tw_set_text(wk.summary, s);
         free(s);
     }
@@ -274,34 +275,37 @@ static void reload_data(void)
 
     /* 概要 */
     if (st == TC_OK) {
-        static const char *const kind_names[TC_ERR_KIND_COUNT] = {
-            "大文字・小文字の違い", "全角・半角の違い", "欠落（次の文字を先に入力）",
-            "余分（直前の文字を重ねて入力）", "その他の打ち間違い"
+        const char *const kind_names[TC_ERR_KIND_COUNT] = {
+            tc_str(TS_KIND_CASE), tc_str(TS_KIND_WIDTH), tc_str(TS_KIND_SKIP),
+            tc_str(TS_KIND_EXTRA), tc_str(TS_KIND_OTHER)
         };
         char r1[24], r2[24];
-        char *s = sfmt("練習 %d 回　試行 %lld 回\r\n", (int)wk.rep.sessions, (long long)wk.rep.attempts);
+        char *s = cat(sfmt(tc_str(TS_WEAK_SUM_COUNTS), (int)wk.rep.sessions, (long long)wk.rep.attempts), sfmt("\r\n"));
         int k;
         if (wk.rep.attempts > 0) {
             rate_text(r1, sizeof(r1), wk.rep.attempts, wk.rep.misses);
-            s = cat(s, sfmt("誤入力率 %s（%lld 回）\r\n", r1, (long long)wk.rep.misses));
+            s = cat(s, sfmt(tc_str(TS_WEAK_SUM_RATE), r1, (long long)wk.rep.misses));
+            s = cat(s, sfmt("\r\n"));
         }
         if (wk.days > 0 && prev_att > 0 && wk.rep.attempts > 0) {
             double d = tc_weak_rate(wk.rep.attempts, wk.rep.misses) - tc_weak_rate(prev_att, prev_mis);
             rate_text(r2, sizeof(r2), prev_att, prev_mis);
-            s = cat(s, sfmt("前の %d 日間 %s → %s\r\n", wk.days, r2,
-                            (d < -0.05) ? "改善しています" : (d > 0.05) ? "増えています" : "横ばい"));
+            s = cat(s, sfmt(tc_str(TS_WEAK_SUM_TREND), wk.days, r2,
+                            (d < -0.05) ? tc_str(TS_TREND_BETTER) : (d > 0.05) ? tc_str(TS_TREND_WORSE) : tc_str(TS_TREND_FLAT)));
+            s = cat(s, sfmt("\r\n"));
         }
         if (wk.rep.misses > 0) {
-            s = cat(s, sfmt("\r\n誤入力の傾向\r\n"));
+            s = cat(s, sfmt("\r\n%s\r\n", tc_str(TS_WEAK_SUM_KINDS_HEAD)));
             for (k = 0; k < TC_ERR_KIND_COUNT; k++) {
                 if (wk.rep.error_kinds[k] > 0) {
-                    s = cat(s, sfmt("・%s　%lld 回（%.0f%%）\r\n", kind_names[k],
+                    s = cat(s, sfmt(tc_str(TS_WEAK_SUM_KIND_LINE), kind_names[k],
                                     (long long)wk.rep.error_kinds[k],
                                     100.0 * (double)wk.rep.error_kinds[k] / (double)wk.rep.misses));
+                    s = cat(s, sfmt("\r\n"));
                 }
             }
         } else if (wk.rep.attempts == 0) {
-            s = cat(s, sfmt("\r\nこの条件の記録がまだありません。練習すると、ここに苦手な文字が表示されます。"));
+            s = cat(s, sfmt("\r\n%s", tc_str(TS_WEAK_SUM_EMPTY)));
         }
         tw_set_text(wk.summary, s);
         free(s);
@@ -320,7 +324,7 @@ static void fill_sets(const char *keep)
         return;
     }
     SendMessageW(wk.set_combo, CB_RESETCONTENT, 0, 0);
-    w = tw_u2w("すべてのジャンル");
+    w = tw_u2w(tc_str(TS_WEAK_ALL_GENRES));
     SendMessageW(wk.set_combo, CB_ADDSTRING, 0, (LPARAM)w);
     free(w);
     for (i = 0; i < wk.nsets; i++) {
@@ -337,7 +341,7 @@ static void fill_sets(const char *keep)
 static void update_layout_label(void)
 {
     if (wk.layout_label != NULL && wk.kb != NULL) {
-        char *s = sfmt("キーボード：%s 配列（「練習」メニューで変更）", wk.kb->name);
+        char *s = sfmt(tc_str(TS_WEAK_LAYOUT), wk.kb->name);
         tw_set_text(wk.layout_label, s);
         free(s);
     }
@@ -376,24 +380,24 @@ static LRESULT CALLBACK weak_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
 
 static void build(void)
 {
-    static const char *const ccols[] = { "文字", "誤入力率", "試行", "よくある誤り", "前の期間" };
+    const char *const ccols[] = { tc_str(TS_COL_CHAR), tc_str(TS_COL_RATE), tc_str(TS_COL_ATTEMPTS), tc_str(TS_COL_CONFUSED), tc_str(TS_COL_PREV) };
     static const int cw[] = { 76, 66, 50, 92, 94 };
     static const int cr[] = { 0, 1, 1, 0, 0 };
-    static const char *const pcols[] = { "問題文", "誤入力率", "試行", "出題" };
+    const char *const pcols[] = { tc_str(TS_COL_PROBLEM), tc_str(TS_COL_RATE), tc_str(TS_COL_ATTEMPTS), tc_str(TS_COL_SHOWN) };
     static const int pw[] = { 208, 66, 52, 52 };
     static const int pr[] = { 0, 1, 1, 1 };
-    static const char *const periods[] = { "直近14日", "直近30日", "すべての期間" };
+    const char *const periods[] = { tc_str(TS_WEAK_LAST14), tc_str(TS_WEAK_LAST30), tc_str(TS_WEAK_ALL_TIME) };
     HWND w;
     int i;
     char *note;
 
-    w = wk.win = tw_tool_window(wk.inst, WEAK_CLASS, weak_proc, wk.owner, "苦手分析", 860, 660);
+    w = wk.win = tw_tool_window(wk.inst, WEAK_CLASS, weak_proc, wk.owner, tc_str(TS_WEAK_TITLE), 860, 660);
 
     /* 条件 */
-    tw_child(w, L"STATIC", "ジャンル", SS_LEFT, 0, wk.ui, 20, 20, 64, 20);
+    tw_child(w, L"STATIC", tc_str(TS_LABEL_GENRE), SS_LEFT, 0, wk.ui, 20, 20, 64, 20);
     wk.set_combo = tw_child(w, WC_COMBOBOXW, "", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, ID_SET,
                             wk.ui, 84, 16, 260, 300);
-    tw_child(w, L"STATIC", "期間", SS_LEFT, 0, wk.ui, 360, 20, 40, 20);
+    tw_child(w, L"STATIC", tc_str(TS_HIST_PERIOD), SS_LEFT, 0, wk.ui, 360, 20, 40, 20);
     wk.period_combo = tw_child(w, WC_COMBOBOXW, "", CBS_DROPDOWNLIST | WS_TABSTOP, ID_DAYS,
                                wk.ui, 400, 16, 150, 200);
     for (i = 0; i < 3; i++) {
@@ -411,15 +415,12 @@ static void build(void)
     wk.summary = tw_child(w, L"STATIC", "", SS_LEFT | SS_NOPREFIX, 0, wk.ui, 616, 54, 230, 230);
 
     /* 苦手な文字・苦手な問題 */
-    tw_child(w, L"STATIC", "苦手な文字・記号（誤入力率の高い順）", SS_LEFT, 0, wk.ui, 20, 290, 400, 20);
+    tw_child(w, L"STATIC", tc_str(TS_WEAK_CHARS_HEAD), SS_LEFT, 0, wk.ui, 20, 290, 400, 20);
     wk.char_list = tw_list(w, wk.ui, 20, 312, 400, 288, ccols, cw, cr, 5);
-    tw_child(w, L"STATIC", "苦手な問題・単語", SS_LEFT, 0, wk.ui, 440, 290, 400, 20);
+    tw_child(w, L"STATIC", tc_str(TS_WEAK_PROBLEMS_HEAD), SS_LEFT, 0, wk.ui, 440, 290, 400, 20);
     wk.prob_list = tw_list(w, wk.ui, 440, 312, 400, 288, pcols, pw, pr, 4);
 
-    note = sfmt("誤入力率 = 誤入力 ÷ 試行。試行が %d 回未満は「不足」（データ不足）として苦手と判定しません。"
-                "「よくある誤り」は代わりに入力した文字です。"
-                "「誤入力も残す」で誤りが残っている間の入力は数えません。"
-                "「苦手克服」で練習すると、苦手な文字を含む問題が多めに出ます。", TC_WEAK_MIN_ATTEMPTS);
+    note = sfmt(tc_str(TS_WEAK_NOTE), TC_WEAK_MIN_ATTEMPTS);
     wk.note = tw_child(w, L"STATIC", note, SS_LEFT | SS_NOPREFIX, 0, wk.small, 20, 610, 820, 44);
     free(note);
 

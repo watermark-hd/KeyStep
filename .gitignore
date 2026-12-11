@@ -4,3 +4,5 @@ dist/
 .DS_Store
 # テストが作業フォルダに書き出すファイル
 tc_test_*
+# 追加問題集は Web で別に配布する（リポジトリには入れない）
+problem_packs/

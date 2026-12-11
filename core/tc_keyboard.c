@@ -3,6 +3,7 @@
  */
 #include "tc_keyboard.h"
 #include "tc_utf8.h"
+#include "tc_lang.h"
 
 #include <string.h>
 
@@ -254,12 +255,13 @@ size_t tc_keyboard_shift_key(const tc_keyboard *kb, tc_finger finger)
 
 const char *tc_finger_name(tc_finger finger)
 {
-    static const char *const names[TC_FINGER_COUNT] = {
-        "左手小指", "左手薬指", "左手中指", "左手人差し指", "親指",
-        "右手人差し指", "右手中指", "右手薬指", "右手小指"
+    /* 表示言語に合わせる（tc_lang.c の表） */
+    static const tc_str_id names[TC_FINGER_COUNT] = {
+        TS_FINGER_L_PINKY, TS_FINGER_L_RING, TS_FINGER_L_MIDDLE, TS_FINGER_L_INDEX, TS_FINGER_THUMB,
+        TS_FINGER_R_INDEX, TS_FINGER_R_MIDDLE, TS_FINGER_R_RING, TS_FINGER_R_PINKY
     };
     if ((int)finger < 0 || finger >= TC_FINGER_COUNT) {
         return "";
     }
-    return names[finger];
+    return tc_str(names[finger]);
 }

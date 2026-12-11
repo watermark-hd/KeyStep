@@ -7,6 +7,7 @@
  */
 #include "../core/tc_history.h"
 #include "../core/tc_keyboard.h"
+#include "../core/tc_lang.h"
 #include "../core/tc_problemset.h"
 #include "../core/tc_session.h"
 #include "../core/tc_utf8.h"
@@ -927,6 +928,91 @@ static void load_files(int argc, char **argv)
     }
 }
 
+/*
+ * 書式指定子（%d・%.1f・%s など）を順に取り出して out に並べる（%% は含めない）。
+ * 例: "残り %.1f 秒（%s）" → "%.1f|%s|"
+ */
+static void lang_specs(const char *s, char *out, size_t cap)
+{
+    size_t n = 0;
+    out[0] = '\0';
+    while (*s != '\0') {
+        const char *st;
+        if (*s != '%') {
+            s++;
+            continue;
+        }
+        if (s[1] == '%') {
+            s += 2;
+            continue;
+        }
+        st = s++;
+        /* フラグ・幅・精度・長さ修飾子を読み飛ばし、変換文字で止める */
+        while (*s != '\0' && strchr("-+ #0123456789.hlLzjt", *s) != NULL) {
+            s++;
+        }
+        if (*s != '\0') {
+            s++;
+        }
+        while (st < s && n + 2 < cap) {
+            out[n++] = *st++;
+        }
+        if (n + 1 < cap) {
+            out[n++] = '|';
+        }
+        out[n] = '\0';
+    }
+}
+
+static void test_lang(void)
+{
+    int id, lang, bad = 0;
+
+    /* 言語コードの判定 */
+    CHECK(tc_lang_from_code("ja") == TC_LANG_JA);
+    CHECK(tc_lang_from_code("ja-JP") == TC_LANG_JA);
+    CHECK(tc_lang_from_code("ja_JP") == TC_LANG_JA);
+    CHECK(tc_lang_from_code("JA") == TC_LANG_JA);
+    CHECK(tc_lang_from_code(NULL) == TC_LANG_JA);
+    CHECK(tc_lang_from_code("") == TC_LANG_JA);
+    CHECK(tc_lang_from_code("en") == TC_LANG_EN);
+    CHECK(tc_lang_from_code("en-US") == TC_LANG_EN);
+    CHECK(tc_lang_from_code("fr-FR") == TC_LANG_EN);
+    CHECK(tc_lang_from_code("jv") == TC_LANG_EN);
+    CHECK(tc_lang_from_code("jav") == TC_LANG_EN);
+
+    /* 全項目に両方の言語があり、書式指定子の並びが一致していること */
+    for (id = 0; id < TS_COUNT; id++) {
+        char ja[128], other[128];
+        for (lang = 0; lang < TC_LANG_COUNT; lang++) {
+            if (tc_str_in((tc_lang)lang, (tc_str_id)id)[0] == '\0') {
+                printf("  文字列がありません: ID %d 言語 %d\n", id, lang);
+                bad++;
+            }
+        }
+        lang_specs(tc_str_in(TC_LANG_JA, (tc_str_id)id), ja, sizeof(ja));
+        for (lang = 1; lang < TC_LANG_COUNT; lang++) {
+            lang_specs(tc_str_in((tc_lang)lang, (tc_str_id)id), other, sizeof(other));
+            if (strcmp(ja, other) != 0) {
+                printf("  書式指定子が一致しません: ID %d 言語 %d（%s と %s）\n", id, lang, ja, other);
+                bad++;
+            }
+        }
+    }
+    CHECK(bad == 0);
+
+    /* 範囲外は空文字列 */
+    CHECK(strcmp(tc_str_in(TC_LANG_JA, TS_COUNT), "") == 0);
+
+    /* 切り替え */
+    tc_lang_set(TC_LANG_EN);
+    CHECK(tc_lang_get() == TC_LANG_EN);
+    CHECK(strcmp(tc_status_message(TC_ERR_IO), "Could not read the file") == 0);
+    tc_lang_set(TC_LANG_JA);
+    CHECK(strcmp(tc_status_message(TC_ERR_IO), "ファイルを読み込めませんでした") == 0);
+    CHECK(strcmp(tc_str(TS_START), "開始") == 0);
+}
+
 int main(int argc, char **argv)
 {
 #ifdef _WIN32
@@ -948,6 +1034,7 @@ int main(int argc, char **argv)
     test_history();
     test_weak();
     test_keyboard();
+    test_lang();
     load_files(argc, argv);
 
     printf("テスト %d 件中 %d 件失敗\n", g_count, g_fail);

@@ -14,13 +14,19 @@
 {
     TCController *controller;
 }
+- (void)createController;
 @end
 
 @implementation TCAppDelegate
 
-- (void)applicationDidFinishLaunching:(NSNotification *)note
+/* メイン画面を作る。保存した表示言語をここで読むので、メニューより先に呼ぶ */
+- (void)createController
 {
     controller = [[TCController alloc] init];
+}
+
+- (void)applicationDidFinishLaunching:(NSNotification *)note
+{
     [controller showWindow];
     /* 動作確認用: 起動引数 -TCShowHistoryAtLaunch YES で履歴ウィンドウを開く */
     if ([[NSUserDefaults standardUserDefaults] boolForKey:@"TCShowHistoryAtLaunch"]) {
@@ -44,7 +50,7 @@
 
     [center setAlignment:NSCenterTextAlignment];
     part = [[[NSAttributedString alloc]
-             initWithString:[NSString stringWithFormat:TCS("作者：%@\n"), TCS(TC_APP_AUTHOR)]
+             initWithString:TCSF(TS_ABOUT_AUTHOR, TC_APP_AUTHOR)
                  attributes:[NSDictionary dictionaryWithObjectsAndKeys:
                      font, NSFontAttributeName, center, NSParagraphStyleAttributeName, nil]] autorelease];
     [credits appendAttributedString:part];
@@ -86,6 +92,21 @@
     [controller useUSLayout:sender];
 }
 
+- (void)useLanguageAuto:(id)sender
+{
+    [controller useLanguageAuto:sender];
+}
+
+- (void)useLanguageJapanese:(id)sender
+{
+    [controller useLanguageJapanese:sender];
+}
+
+- (void)useLanguageEnglish:(id)sender
+{
+    [controller useLanguageEnglish:sender];
+}
+
 - (void)showAddProblem:(id)sender
 {
     [controller showAddProblem:sender];
@@ -114,24 +135,45 @@
 
 @end
 
+/*
+ * 表示言語を決める。起動引数・設定の TCLanguage（ja / en）があればそれを使い、
+ * なければ OS の言語設定（AppleLanguages の先頭）に合わせる。
+ * 「表示言語」メニューで選んだ言語は、この後 TCController の loadSettings で反映する。
+ * 例: open KeyStep.app --args -TCLanguage en
+ * AppleLanguages は 10.4 から使える（NSLocale preferredLanguages は 10.5 以降）。
+ */
+static void TCSetupLanguage(void)
+{
+    NSUserDefaults *d = [NSUserDefaults standardUserDefaults];
+    NSString *code = [d stringForKey:@"TCLanguage"];
+
+    if (code == nil) {
+        NSArray *langs = [d arrayForKey:@"AppleLanguages"];
+        if ([langs count] > 0 && [[langs objectAtIndex:0] isKindOfClass:[NSString class]]) {
+            code = [langs objectAtIndex:0];
+        }
+    }
+    tc_lang_set(tc_lang_from_code((code != nil) ? [code UTF8String] : NULL));
+}
+
 /* アプリケーションメニューと編集メニュー（IME・コピー操作に必要）を作る */
 static void TCBuildMenu(void)
 {
     NSMenu *mainMenu = [[[NSMenu alloc] initWithTitle:@""] autorelease];
     NSMenuItem *item;
-    NSMenu *appMenu, *editMenu;
+    NSMenu *appMenu, *editMenu, *langMenu;
     NSString *appName = @"KeyStep";
 
     /* アプリケーションメニュー */
     item = [[[NSMenuItem alloc] initWithTitle:@"" action:NULL keyEquivalent:@""] autorelease];
     appMenu = [[[NSMenu alloc] initWithTitle:appName] autorelease];
-    [appMenu addItemWithTitle:[NSString stringWithFormat:TCS("%@ について"), appName]
+    [appMenu addItemWithTitle:TCSF(TS_MENU_ABOUT, [appName UTF8String])
                        action:@selector(showAbout:) keyEquivalent:@""];
     [appMenu addItem:[NSMenuItem separatorItem]];
-    [appMenu addItemWithTitle:[NSString stringWithFormat:TCS("%@ を隠す"), appName]
+    [appMenu addItemWithTitle:TCSF(TS_MENU_HIDE, [appName UTF8String])
                        action:@selector(hide:) keyEquivalent:@"h"];
     [appMenu addItem:[NSMenuItem separatorItem]];
-    [appMenu addItemWithTitle:[NSString stringWithFormat:TCS("%@ を終了"), appName]
+    [appMenu addItemWithTitle:TCSF(TS_MENU_QUIT, [appName UTF8String])
                        action:@selector(terminate:) keyEquivalent:@"q"];
     [item setSubmenu:appMenu];
     [mainMenu addItem:item];
@@ -142,24 +184,31 @@ static void TCBuildMenu(void)
 
     /* 編集メニュー（貼り付けは入力欄側で無効にしている） */
     item = [[[NSMenuItem alloc] initWithTitle:@"" action:NULL keyEquivalent:@""] autorelease];
-    editMenu = [[[NSMenu alloc] initWithTitle:TCS("編集")] autorelease];
-    [editMenu addItemWithTitle:TCS("コピー") action:@selector(copy:) keyEquivalent:@"c"];
-    [editMenu addItemWithTitle:TCS("すべてを選択") action:@selector(selectAll:) keyEquivalent:@"a"];
+    editMenu = [[[NSMenu alloc] initWithTitle:TCL(TS_MENU_EDIT)] autorelease];
+    [editMenu addItemWithTitle:TCL(TS_MENU_COPY) action:@selector(copy:) keyEquivalent:@"c"];
+    [editMenu addItemWithTitle:TCL(TS_MENU_SELECT_ALL) action:@selector(selectAll:) keyEquivalent:@"a"];
     [item setSubmenu:editMenu];
     [mainMenu addItem:item];
 
     /* 練習メニュー */
     item = [[[NSMenuItem alloc] initWithTitle:@"" action:NULL keyEquivalent:@""] autorelease];
-    editMenu = [[[NSMenu alloc] initWithTitle:TCS("練習")] autorelease];
-    [editMenu addItemWithTitle:TCS("履歴を表示") action:@selector(showHistory:) keyEquivalent:@"y"];
-    [editMenu addItemWithTitle:TCS("苦手分析を表示") action:@selector(showWeakAnalysis:) keyEquivalent:@"j"];
+    editMenu = [[[NSMenu alloc] initWithTitle:TCL(TS_MENU_PRACTICE)] autorelease];
+    [editMenu addItemWithTitle:TCL(TS_MENU_SHOW_HISTORY) action:@selector(showHistory:) keyEquivalent:@"y"];
+    [editMenu addItemWithTitle:TCL(TS_MENU_SHOW_WEAK) action:@selector(showWeakAnalysis:) keyEquivalent:@"j"];
     [editMenu addItem:[NSMenuItem separatorItem]];
-    [editMenu addItemWithTitle:TCS("キーボードを表示") action:@selector(toggleKeyboard:) keyEquivalent:@"k"];
-    [editMenu addItemWithTitle:TCS("JIS 配列") action:@selector(useJISLayout:) keyEquivalent:@""];
-    [editMenu addItemWithTitle:TCS("US 配列") action:@selector(useUSLayout:) keyEquivalent:@""];
+    [editMenu addItemWithTitle:TCL(TS_MENU_SHOW_KEYBOARD) action:@selector(toggleKeyboard:) keyEquivalent:@"k"];
+    [editMenu addItemWithTitle:TCL(TS_MENU_JIS) action:@selector(useJISLayout:) keyEquivalent:@""];
+    [editMenu addItemWithTitle:TCL(TS_MENU_US) action:@selector(useUSLayout:) keyEquivalent:@""];
     [editMenu addItem:[NSMenuItem separatorItem]];
-    [editMenu addItemWithTitle:TCS("問題を追加…") action:@selector(showAddProblem:) keyEquivalent:@"n"];
-    [editMenu addItemWithTitle:TCS("自分の問題フォルダを開く") action:@selector(openUserProblemFolder:) keyEquivalent:@""];
+    /* 表示言語（言語名は常にその言語で書く） */
+    langMenu = [[[NSMenu alloc] initWithTitle:TCL(TS_MENU_LANGUAGE)] autorelease];
+    [langMenu addItemWithTitle:TCL(TS_LANG_AUTO) action:@selector(useLanguageAuto:) keyEquivalent:@""];
+    [langMenu addItemWithTitle:TCL(TS_LANG_JA) action:@selector(useLanguageJapanese:) keyEquivalent:@""];
+    [langMenu addItemWithTitle:TCL(TS_LANG_EN) action:@selector(useLanguageEnglish:) keyEquivalent:@""];
+    [[editMenu addItemWithTitle:TCL(TS_MENU_LANGUAGE) action:NULL keyEquivalent:@""] setSubmenu:langMenu];
+    [editMenu addItem:[NSMenuItem separatorItem]];
+    [editMenu addItemWithTitle:TCL(TS_MENU_ADD_PROBLEM) action:@selector(showAddProblem:) keyEquivalent:@"n"];
+    [editMenu addItemWithTitle:TCL(TS_MENU_OPEN_USER_FOLDER) action:@selector(openUserProblemFolder:) keyEquivalent:@""];
     [item setSubmenu:editMenu];
     [mainMenu addItem:item];
 
@@ -172,8 +221,10 @@ int main(int argc, char *argv[])
     TCAppDelegate *delegate;
 
     [NSApplication sharedApplication];
-    TCBuildMenu();
+    TCSetupLanguage();
     delegate = [[TCAppDelegate alloc] init];
+    [delegate createController];   /* 保存した表示言語を読んでからメニューを作る */
+    TCBuildMenu();
     [NSApp setDelegate:(id)delegate];  /* 10.6 以降の型チェックを避ける */
     [NSApp run];
 

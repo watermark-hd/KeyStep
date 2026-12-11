@@ -3,7 +3,8 @@
 仕事で使う文字入力を、記録を見ながら着実に速く正確にするためのタイピング練習アプリです。
 Mac OS X 10.4 Tiger（PowerPC）から最新の macOS、Windows 7 以降で動きます。
 
-A Japanese typing practice app that tracks your progress. Runs on Mac OS X 10.4 Tiger (PowerPC) through the latest macOS, and Windows 7 or later.
+A typing practice app that tracks your progress, in Japanese and English. Runs on Mac OS X 10.4 Tiger (PowerPC) through the latest macOS, and Windows 7 or later.
+The English version includes common words, sentences, short passages, and terminal / Python / JavaScript / C / SQLite exercises with notes (1,120 exercises). The language follows your system setting and can be changed from Practice > Language. See README_en.txt in the download ([Mac](platform/macos/README_en.txt) / [Windows](platform/windows/README_en.txt)).
 
 ## 特長
 
@@ -14,6 +15,7 @@ A Japanese typing practice app that tracks your progress. Runs on Mac OS X 10.4 
 - 履歴と成長曲線（入力速度・正確性・移動平均・目標）、CSV／JSON への書き出し
 - 苦手分析（キーごとの誤入力率のヒートマップ、苦手な文字・問題、誤りの傾向）
 - 自分の問題の追加（1問ずつ、または TXT ファイルから一括登録。UTF-8／Shift_JIS）
+- 日本語と英語の表示（OS の言語に合わせる。「練習」メニューの「表示言語」で変更可）。英語表示では英語の問題集（1,120 問）を出題
 - インターネット接続・利用者登録は不要。広告なし
 
 ## ダウンロード
@@ -40,6 +42,7 @@ tests/             共通コアのテスト
 third_party/       SQLite（amalgamation）
 tools/             アイコン・配布用 zip を作るスクリプト
 [0-9]*.txt         付属の問題（1行1問、説明はタブ区切り）
+problems_en/       英語表示のときの付属の問題
 ```
 
 設計の考え方と決めごとは [typing_app_design.md](typing_app_design.md) にまとめています。

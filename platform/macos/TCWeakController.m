@@ -21,10 +21,10 @@ static NSString *TCCharName(uint32_t cp)
     char buf[8];
     size_t n;
     if (cp == ' ') {
-        return TCS("スペース");
+        return TCL(TS_SPACE);
     }
     if (cp == 0x3000) {
-        return TCS("全角スペース");
+        return TCL(TS_FULLWIDTH_SPACE);
     }
     n = tc_utf8_encode(cp, buf);
     buf[n] = '\0';
@@ -131,23 +131,23 @@ static int TCCompareChars(const void *a, const void *b)
                                                     NSMiniaturizableWindowMask)
                                            backing:NSBackingStoreBuffered
                                              defer:YES];
-    [window setTitle:TCS("苦手分析")];
+    [window setTitle:TCL(TS_WEAK_TITLE)];
     [window setReleasedWhenClosed:NO];
     content = [window contentView];
 
     /* 条件 */
-    [content addSubview:TCLabel(NSMakeRect(20, 626, 64, 20), TCS("ジャンル"))];
+    [content addSubview:TCLabel(NSMakeRect(20, 626, 64, 20), TCL(TS_LABEL_GENRE))];
     setPopup = [[[NSPopUpButton alloc] initWithFrame:NSMakeRect(84, 620, 260, 26) pullsDown:NO] autorelease];
-    [setPopup addItemWithTitle:TCS("すべてのジャンル")];
+    [setPopup addItemWithTitle:TCL(TS_WEAK_ALL_GENRES)];
     [setPopup addItemsWithTitles:names];
     [setPopup setTarget:self];
     [setPopup setAction:@selector(optionChanged:)];
     [content addSubview:setPopup];
 
-    [content addSubview:TCLabel(NSMakeRect(360, 626, 40, 20), TCS("期間"))];
+    [content addSubview:TCLabel(NSMakeRect(360, 626, 40, 20), TCL(TS_HIST_PERIOD))];
     periodPopup = [[[NSPopUpButton alloc] initWithFrame:NSMakeRect(400, 620, 150, 26) pullsDown:NO] autorelease];
     [periodPopup addItemsWithTitles:[NSArray arrayWithObjects:
-        TCS("直近14日"), TCS("直近30日"), TCS("すべての期間"), nil]];
+        TCL(TS_WEAK_LAST14), TCL(TS_WEAK_LAST30), TCL(TS_WEAK_ALL_TIME), nil]];
     [periodPopup selectItemAtIndex:1];
     [periodPopup setTarget:self];
     [periodPopup setAction:@selector(optionChanged:)];
@@ -168,16 +168,16 @@ static int TCCompareChars(const void *a, const void *b)
     [content addSubview:summaryField];
 
     /* 苦手な文字 */
-    [content addSubview:TCLabel(NSMakeRect(20, 350, 400, 20), TCS("苦手な文字・記号（誤入力率の高い順）"))];
+    [content addSubview:TCLabel(NSMakeRect(20, 350, 400, 20), TCL(TS_WEAK_CHARS_HEAD))];
     scroll = [[[NSScrollView alloc] initWithFrame:NSMakeRect(20, 56, 400, 290)] autorelease];
     [scroll setBorderType:NSBezelBorder];
     [scroll setHasVerticalScroller:YES];
     charTable = [[[NSTableView alloc] initWithFrame:NSMakeRect(0, 0, 384, 290)] autorelease];
-    [charTable addTableColumn:TCColumn(@"char", TCS("文字"), 64, NO)];
-    [charTable addTableColumn:TCColumn(@"rate", TCS("誤入力率"), 62, YES)];
-    [charTable addTableColumn:TCColumn(@"attempts", TCS("試行"), 46, YES)];
-    [charTable addTableColumn:TCColumn(@"confused", TCS("よくある誤り"), 82, NO)];
-    [charTable addTableColumn:TCColumn(@"prev", TCS("前の期間"), 110, NO)];
+    [charTable addTableColumn:TCColumn(@"char", TCL(TS_COL_CHAR), 64, NO)];
+    [charTable addTableColumn:TCColumn(@"rate", TCL(TS_COL_RATE), 62, YES)];
+    [charTable addTableColumn:TCColumn(@"attempts", TCL(TS_COL_ATTEMPTS), 46, YES)];
+    [charTable addTableColumn:TCColumn(@"confused", TCL(TS_COL_CONFUSED), 82, NO)];
+    [charTable addTableColumn:TCColumn(@"prev", TCL(TS_COL_PREV), 110, NO)];
     [charTable setUsesAlternatingRowBackgroundColors:YES];
     [charTable setAllowsColumnReordering:NO];
     [charTable setDataSource:(id)self];
@@ -187,15 +187,15 @@ static int TCCompareChars(const void *a, const void *b)
     [charTable sizeToFit];
 
     /* 苦手な問題 */
-    [content addSubview:TCLabel(NSMakeRect(440, 350, 400, 20), TCS("苦手な問題・単語"))];
+    [content addSubview:TCLabel(NSMakeRect(440, 350, 400, 20), TCL(TS_WEAK_PROBLEMS_HEAD))];
     scroll = [[[NSScrollView alloc] initWithFrame:NSMakeRect(440, 56, 400, 290)] autorelease];
     [scroll setBorderType:NSBezelBorder];
     [scroll setHasVerticalScroller:YES];
     problemTable = [[[NSTableView alloc] initWithFrame:NSMakeRect(0, 0, 384, 290)] autorelease];
-    [problemTable addTableColumn:TCColumn(@"text", TCS("問題文"), 220, NO)];
-    [problemTable addTableColumn:TCColumn(@"rate", TCS("誤入力率"), 62, YES)];
-    [problemTable addTableColumn:TCColumn(@"attempts", TCS("試行"), 46, YES)];
-    [problemTable addTableColumn:TCColumn(@"shown", TCS("出題"), 40, YES)];
+    [problemTable addTableColumn:TCColumn(@"text", TCL(TS_COL_PROBLEM), 220, NO)];
+    [problemTable addTableColumn:TCColumn(@"rate", TCL(TS_COL_RATE), 62, YES)];
+    [problemTable addTableColumn:TCColumn(@"attempts", TCL(TS_COL_ATTEMPTS), 46, YES)];
+    [problemTable addTableColumn:TCColumn(@"shown", TCL(TS_COL_SHOWN), 40, YES)];
     [problemTable setUsesAlternatingRowBackgroundColors:YES];
     [problemTable setAllowsColumnReordering:NO];
     [problemTable setDataSource:(id)self];
@@ -205,10 +205,7 @@ static int TCCompareChars(const void *a, const void *b)
     [problemTable sizeToFit];
 
     note = TCLabel(NSMakeRect(20, 10, 820, 36),
-        [NSString stringWithFormat:TCS("誤入力率 = 誤入力 ÷ 試行。試行が %d 回未満は「不足」（データ不足）として苦手と判定しません。「よくある誤り」は代わりに入力した文字です。"
-                                       "「誤入力も残す」で誤りが残っている間の入力は数えません。"
-                                       "「苦手克服」で練習すると、苦手な文字を含む問題が多めに出ます。"),
-         TC_WEAK_MIN_ATTEMPTS]);
+        TCSF(TS_WEAK_NOTE, TC_WEAK_MIN_ATTEMPTS));
     [[note cell] setWraps:YES];
     [note setFont:[NSFont systemFontOfSize:11]];
     [note setTextColor:[NSColor disabledControlTextColor]];
@@ -236,7 +233,7 @@ static int TCCompareChars(const void *a, const void *b)
     [setIds release];
     setIds = [ids retain];
     [setPopup removeAllItems];
-    [setPopup addItemWithTitle:TCS("すべてのジャンル")];
+    [setPopup addItemWithTitle:TCL(TS_WEAK_ALL_GENRES)];
     [setPopup addItemsWithTitles:names];
     idx = (keep != nil) ? [setIds indexOfObject:keep] : NSNotFound;
     [setPopup selectItemAtIndex:(idx == NSNotFound) ? 0 : (NSInteger)(idx + 1)];
@@ -254,7 +251,7 @@ static int TCCompareChars(const void *a, const void *b)
 - (void)setKeyboard:(const tc_keyboard *)kb
 {
     [keyboardView setKeyboard:kb];
-    [layoutField setStringValue:[NSString stringWithFormat:TCS("キーボード：%s 配列（「練習」メニューで変更）"), kb->name]];
+    [layoutField setStringValue:TCSF(TS_WEAK_LAYOUT, kb->name)];
     if ([window isVisible]) {
         [self updateHeatmap];
     }
@@ -304,7 +301,7 @@ static int TCCompareChars(const void *a, const void *b)
         }
     }
     [keyboardView showLevels:lv texts:texts legend:YES];
-    [keyboardView setCaption:TCS("キーごとの誤入力率")];
+    [keyboardView setCaption:TCL(TS_WEAK_KB_CAPTION)];
     free(att);
     free(mis);
     free(lv);
@@ -326,7 +323,7 @@ static int TCCompareChars(const void *a, const void *b)
     days = TCPeriodDays[[periodPopup indexOfSelectedItem] < 0 ? 1 : [periodPopup indexOfSelectedItem]];
 
     if (history == NULL) {
-        [summaryField setStringValue:TCS("履歴を開けなかったため分析できません。")];
+        [summaryField setStringValue:TCL(TS_WEAK_CANNOT_OPEN)];
         [charTable reloadData];
         [problemTable reloadData];
         return;
@@ -336,8 +333,7 @@ static int TCCompareChars(const void *a, const void *b)
     }
     st = tc_weak_analyze(history, setId, days, (int64_t)time(NULL), &report);
     if (st != TC_OK) {
-        [summaryField setStringValue:[NSString stringWithFormat:TCS("分析できませんでした（%@）。"),
-                                      TCS(tc_status_message(st))]];
+        [summaryField setStringValue:TCSF(TS_WEAK_FAILED, tc_status_message(st))];
     }
 
     /* 表示する文字の並び（今の期間に試行がある文字だけ） */
@@ -358,33 +354,36 @@ static int TCCompareChars(const void *a, const void *b)
 
     /* 概要 */
     if (st == TC_OK) {
-        static const char *const kindNames[TC_ERR_KIND_COUNT] = {
-            "大文字・小文字の違い", "全角・半角の違い", "欠落（次の文字を先に入力）",
-            "余分（直前の文字を重ねて入力）", "その他の打ち間違い"
+        static const tc_str_id kindNames[TC_ERR_KIND_COUNT] = {
+            TS_KIND_CASE, TS_KIND_WIDTH, TS_KIND_SKIP, TS_KIND_EXTRA, TS_KIND_OTHER
         };
         int k;
         s = [NSMutableString string];
-        [s appendFormat:TCS("練習 %d 回　試行 %lld 回\n"), (int)report.sessions, (long long)report.attempts];
+        [s appendString:TCSF(TS_WEAK_SUM_COUNTS, (int)report.sessions, (long long)report.attempts)];
+        [s appendString:@"\n"];
         if (report.attempts > 0) {
-            [s appendFormat:TCS("誤入力率 %@（%lld 回）\n"), TCRateText(report.attempts, report.misses),
-             (long long)report.misses];
+            [s appendString:TCSF(TS_WEAK_SUM_RATE, [TCRateText(report.attempts, report.misses) UTF8String],
+             (long long)report.misses)];
+            [s appendString:@"\n"];
         }
         if (days > 0 && prevAtt > 0 && report.attempts > 0) {
             double d = tc_weak_rate(report.attempts, report.misses) - tc_weak_rate(prevAtt, prevMis);
-            [s appendFormat:TCS("前の %d 日間 %@ → %@\n"), days, TCRateText(prevAtt, prevMis),
-             (d < -0.05) ? TCS("改善しています") : (d > 0.05) ? TCS("増えています") : TCS("横ばい")];
+            [s appendString:TCSF(TS_WEAK_SUM_TREND, days, [TCRateText(prevAtt, prevMis) UTF8String],
+             tc_str((d < -0.05) ? TS_TREND_BETTER : (d > 0.05) ? TS_TREND_WORSE : TS_TREND_FLAT))];
+            [s appendString:@"\n"];
         }
         if (report.misses > 0) {
-            [s appendString:TCS("\n誤入力の傾向\n")];
+            [s appendFormat:@"\n%@\n", TCL(TS_WEAK_SUM_KINDS_HEAD)];
             for (k = 0; k < TC_ERR_KIND_COUNT; k++) {
                 if (report.error_kinds[k] > 0) {
-                    [s appendFormat:TCS("・%@　%lld 回（%.0f%%）\n"), TCS(kindNames[k]),
+                    [s appendString:TCSF(TS_WEAK_SUM_KIND_LINE, tc_str(kindNames[k]),
                      (long long)report.error_kinds[k],
-                     100.0 * (double)report.error_kinds[k] / (double)report.misses];
+                     100.0 * (double)report.error_kinds[k] / (double)report.misses)];
+                    [s appendString:@"\n"];
                 }
             }
         } else if (report.attempts == 0) {
-            [s appendString:TCS("\nこの条件の記録がまだありません。練習すると、ここに苦手な文字が表示されます。")];
+            [s appendFormat:@"\n%@", TCL(TS_WEAK_SUM_EMPTY)];
         }
         [summaryField setStringValue:s];
     }
@@ -422,7 +421,7 @@ static int TCCompareChars(const void *a, const void *b)
         }
         if ([ident isEqualToString:@"rate"]) {
             if (c->attempts < TC_WEAK_MIN_ATTEMPTS) {
-                return TCS("不足");
+                return TCL(TS_LOW_DATA);
             }
             return TCRateText(c->attempts, c->misses);
         }
@@ -433,8 +432,8 @@ static int TCCompareChars(const void *a, const void *b)
             if (c->confused_with == 0) {
                 return @"";
             }
-            return [NSString stringWithFormat:TCS("→ %@（%lld）"), TCCharName(c->confused_with),
-                    (long long)c->confused_count];
+            return TCSF(TS_CONFUSED_ITEM, [TCCharName(c->confused_with) UTF8String],
+                    (long long)c->confused_count);
         }
         if ([ident isEqualToString:@"prev"]) {
             double d;
@@ -442,8 +441,8 @@ static int TCCompareChars(const void *a, const void *b)
                 return @"";
             }
             d = tc_weak_rate(c->attempts, c->misses) - tc_weak_rate(c->prev_attempts, c->prev_misses);
-            return [NSString stringWithFormat:TCS("%@（%@）"), TCRateText(c->prev_attempts, c->prev_misses),
-                    (d < -0.05) ? TCS("改善") : (d > 0.05) ? TCS("悪化") : TCS("同じ")];
+            return TCSF(TS_PREV_ITEM, [TCRateText(c->prev_attempts, c->prev_misses) UTF8String],
+                    tc_str((d < -0.05) ? TS_CMP_BETTER : (d > 0.05) ? TS_CMP_WORSE : TS_CMP_SAME));
         }
         return @"";
     } else {
@@ -457,7 +456,7 @@ static int TCCompareChars(const void *a, const void *b)
         }
         if ([ident isEqualToString:@"rate"]) {
             if (p->attempts < TC_WEAK_MIN_ATTEMPTS) {
-                return TCS("不足");
+                return TCL(TS_LOW_DATA);
             }
             return TCRateText(p->attempts, p->misses);
         }

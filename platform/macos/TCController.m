@@ -199,7 +199,7 @@ static NSPopUpButton *TCMakePopup(NSRect frame, NSArray *titles)
     tc_status st;
 
     if ([dirs count] == 0) {
-        historyError = [TCS("履歴の保存場所が見つかりません。") retain];
+        historyError = [TCL(TS_HISTORY_NO_DIR) retain];
         return;
     }
     dir = [[dirs objectAtIndex:0] stringByAppendingPathComponent:@"TypingApp"];
@@ -211,22 +211,37 @@ static NSPopUpButton *TCMakePopup(NSRect frame, NSArray *titles)
     st = tc_history_open(&history, [path UTF8String]);
     if (st != TC_OK) {
         history = NULL;
-        historyError = [[NSString stringWithFormat:TCS("履歴を開けませんでした（%@）。練習結果は保存されません。"),
-                         TCS(tc_status_message(st))] retain];
+        historyError = [TCSF(TS_HISTORY_OPEN_FAILED, tc_status_message(st)) retain];
     }
 }
 
-/* 設定（キーボード配列・表示）を読む。保存場所はすべてのプラットフォームで共通の履歴データベース */
+/*
+ * 設定（表示言語・キーボード配列・表示）を読む。保存場所はすべてのプラットフォームで共通の履歴データベース。
+ * 画面とメニューを作る前に呼ぶ（表示言語を決めるため）。
+ */
 - (void)loadSettings
 {
     char buf[16];
 
-    keyboard = tc_keyboard_get(TC_KB_JIS);
+    strcpy(languageSetting, "auto");
+    if (history != NULL &&
+        tc_history_get_setting(history, "language", "auto", buf, sizeof(buf)) == TC_OK &&
+        (strcmp(buf, "ja") == 0 || strcmp(buf, "en") == 0)) {
+        strcpy(languageSetting, buf);
+        /* 起動引数・defaults の TCLanguage があればそちらを優先する（main.m で設定済み） */
+        if ([[NSUserDefaults standardUserDefaults] stringForKey:@"TCLanguage"] == nil) {
+            tc_lang_set(tc_lang_from_code(buf));
+        }
+    }
+
+    /* キーボード配列の初期値は表示言語に合わせる（英語なら US 配列） */
+    keyboard = tc_keyboard_get(tc_lang_get() == TC_LANG_EN ? TC_KB_US : TC_KB_JIS);
     keyboardShown = YES;
     if (history == NULL) {
         return;
     }
-    if (tc_history_get_setting(history, "keyboard", "jis", buf, sizeof(buf)) == TC_OK) {
+    if (tc_history_get_setting(history, "keyboard", tc_lang_get() == TC_LANG_EN ? "us" : "jis",
+                               buf, sizeof(buf)) == TC_OK) {
         keyboard = tc_keyboard_get(tc_keyboard_from_name(buf));
     }
     if (tc_history_get_setting(history, "show_keyboard", "1", buf, sizeof(buf)) == TC_OK) {
@@ -251,19 +266,18 @@ static NSPopUpButton *TCMakePopup(NSRect frame, NSArray *titles)
         return @"";
     }
     if (cs == TC_GOAL_SHORT || as == TC_GOAL_SHORT) {
-        return [NSString stringWithFormat:TCS("\n目標：%u 秒以上の練習で判定します。"),
-                (unsigned)(TC_HISTORY_MIN_ELAPSED_MS / 1000)];
+        return TCSF(TS_GOAL_SHORT, (unsigned)(TC_HISTORY_MIN_ELAPSED_MS / 1000));
     }
-    s = [NSMutableString stringWithString:TCS("\n目標　")];
+    s = [NSMutableString stringWithString:TCL(TS_GOAL_HEAD)];
     if (cs == TC_GOAL_MET) {
-        [s appendFormat:TCS("入力速度 %.0f 文字/分：達成！　"), goal.cpm];
+        [s appendString:TCSF(TS_GOAL_CPM_MET, goal.cpm)];
     } else if (cs == TC_GOAL_NOT_MET) {
-        [s appendFormat:TCS("入力速度 %.0f 文字/分：あと %.1f　"), goal.cpm, goal.cpm - tc_stats_speed_cpm(&st)];
+        [s appendString:TCSF(TS_GOAL_CPM_LEFT, goal.cpm, goal.cpm - tc_stats_speed_cpm(&st))];
     }
     if (as == TC_GOAL_MET) {
-        [s appendFormat:TCS("正確性 %.1f%%：達成！"), goal.accuracy];
+        [s appendString:TCSF(TS_GOAL_ACC_MET, goal.accuracy)];
     } else if (as == TC_GOAL_NOT_MET) {
-        [s appendFormat:TCS("正確性 %.1f%%：あと %.1f%%"), goal.accuracy, goal.accuracy - tc_stats_accuracy(&st)];
+        [s appendString:TCSF(TS_GOAL_ACC_LEFT, goal.accuracy, goal.accuracy - tc_stats_accuracy(&st))];
     }
     return s;
 }
@@ -298,29 +312,27 @@ static NSPopUpButton *TCMakePopup(NSRect frame, NSArray *titles)
 
     st = tc_history_save(history, &info, session, &id);
     if (st == TC_ERR_EMPTY) {
-        return TCS("入力がなかったため、記録は保存していません。");
+        return TCL(TS_SAVE_EMPTY);
     }
     if (st != TC_OK || tc_history_compare_with_past(history, id, &cmp) != TC_OK) {
-        return [NSString stringWithFormat:TCS("記録を保存できませんでした（%@）。"),
-                TCS(tc_status_message(st == TC_OK ? TC_ERR_DB : st))];
+        return TCSF(TS_SAVE_FAILED, tc_status_message(st == TC_OK ? TC_ERR_DB : st));
     }
 
     if (!cmp.eligible) {
-        return [NSString stringWithFormat:TCS("記録を保存しました。%u 秒未満の練習は自己ベストの比較対象外です。"),
-                (unsigned)(TC_HISTORY_MIN_ELAPSED_MS / 1000)];
+        return TCSF(TS_SAVE_SHORT, (unsigned)(TC_HISTORY_MIN_ELAPSED_MS / 1000));
     }
     stats = tc_session_stats(session);
     cur = tc_stats_speed_cpm(&stats);
     msg = [NSMutableString string];
     if (cmp.is_new_best && cmp.has_best) {
-        [msg appendFormat:TCS("自己ベスト更新（これまで %.1f 文字/分）"), cmp.best_cpm];
+        [msg appendString:TCSF(TS_BEST_NEW, cmp.best_cpm)];
     } else if (cmp.is_new_best) {
-        [msg appendString:TCS("この条件での初めての記録です")];
+        [msg appendString:TCL(TS_BEST_FIRST)];
     } else {
-        [msg appendFormat:TCS("自己ベスト %.1f 文字/分"), cmp.best_cpm];
+        [msg appendString:TCSF(TS_BEST, cmp.best_cpm)];
     }
     if (cmp.has_previous) {
-        [msg appendFormat:TCS("　　前回 %.1f 文字/分（%+.1f）"), cmp.prev_cpm, cur - cmp.prev_cpm];
+        [msg appendString:TCSF(TS_PREV, cmp.prev_cpm, cur - cmp.prev_cpm)];
     }
     [msg appendString:[self goalText]];
     return msg;
@@ -394,9 +406,11 @@ static NSFont *TCProblemFont(BOOL ascii, size_t len)
 
 /* 自作の問題の問題セットIDに付ける印（付属の問題と区別する） */
 #define USER_SET_PREFIX @"my:"
+/* 付属の英語の問題の問題セットIDに付ける印（日本語の問題と区別する） */
+#define EN_SET_PREFIX @"en:"
 
-/* フォルダ内の問題TXTを集める */
-static void TCCollectTxt(NSString *dir, BOOL user, NSMutableArray *paths, NSMutableArray *ids,
+/* フォルダ内の問題TXTを集める。prefix は問題セットIDの前に付ける印（付属の日本語の問題は空） */
+static void TCCollectTxt(NSString *dir, NSString *prefix, BOOL user, NSMutableArray *paths, NSMutableArray *ids,
                          NSMutableArray *titles)
 {
     NSArray *names = [[[NSFileManager defaultManager] directoryContentsAtPath:dir]
@@ -413,11 +427,10 @@ static void TCCollectTxt(NSString *dir, BOOL user, NSMutableArray *paths, NSMuta
         /* 問題セットID。ファイル名は 10.4 の HFS+ では分解形（NFD）なので NFC に揃える */
         base = [[name stringByDeletingPathExtension] precomposedStringWithCanonicalMapping];
         [paths addObject:path];
+        [ids addObject:[prefix stringByAppendingString:base]];
         if (user) {
-            [ids addObject:[USER_SET_PREFIX stringByAppendingString:base]];
-            [titles addObject:[NSString stringWithFormat:TCS("%@（自作）"), TCGenreName(path)]];
+            [titles addObject:TCSF(TS_GENRE_USER, [TCGenreName(path) UTF8String])];
         } else {
-            [ids addObject:base];
             [titles addObject:TCGenreName(path)];
         }
     }
@@ -440,18 +453,25 @@ static void TCCollectTxt(NSString *dir, BOOL user, NSMutableArray *paths, NSMuta
     return dir;
 }
 
-/* アプリ内の problems フォルダと、自作の問題フォルダから問題TXTを探す */
+/*
+ * アプリ内の問題フォルダと、自作の問題フォルダから問題TXTを探す。
+ * 付属の問題は表示言語で分ける（日本語は problems、英語は problems/en）。自作の問題はどちらでも出す。
+ */
 - (void)findGenres
 {
     NSMutableArray *paths = [NSMutableArray array];
     NSMutableArray *ids = [NSMutableArray array];
     NSMutableArray *titles = [NSMutableArray array];
     NSString *userDir = [self userProblemDir];
+    NSString *bundled = [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"problems"];
 
-    TCCollectTxt([[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"problems"],
-                 NO, paths, ids, titles);
+    if (tc_lang_get() == TC_LANG_EN) {
+        TCCollectTxt([bundled stringByAppendingPathComponent:@"en"], EN_SET_PREFIX, NO, paths, ids, titles);
+    } else {
+        TCCollectTxt(bundled, @"", NO, paths, ids, titles);
+    }
     if (userDir != nil) {
-        TCCollectTxt(userDir, YES, paths, ids, titles);
+        TCCollectTxt(userDir, USER_SET_PREFIX, YES, paths, ids, titles);
     }
     [genrePaths release];
     [genreSetIds release];
@@ -474,7 +494,7 @@ static void TCCollectTxt(NSString *dir, BOOL user, NSMutableArray *paths, NSMuta
     [regionCache removeAllObjects];   /* 問題が増えると必要な高さも変わる */
     [genrePopup removeAllItems];
     [genrePopup addItemsWithTitles:([genreNames count] > 0) ? genreNames
-                                   : [NSArray arrayWithObject:TCS("（問題がありません）")]];
+                                   : [NSArray arrayWithObject:TCL(TS_NO_PROBLEMS)]];
     idx = (keep != nil) ? [genreSetIds indexOfObject:keep] : NSNotFound;
     [genrePopup selectItemAtIndex:(idx == NSNotFound) ? 0 : (NSInteger)idx];
     [startButton setEnabled:([genrePaths count] > 0 && session == NULL)];
@@ -659,36 +679,36 @@ static NSButton *TCMakeButton(NSString *title, id target, SEL action)
     [content setAutoresizesSubviews:NO];
 
     if ([titles count] == 0) {
-        titles = [NSArray arrayWithObject:TCS("（問題がありません）")];
+        titles = [NSArray arrayWithObject:TCL(TS_NO_PROBLEMS)];
     }
 
     /* 操作の行 */
-    genreLabel = TCMakeLabel(NSZeroRect, TCS("ジャンル"));
+    genreLabel = TCMakeLabel(NSZeroRect, TCL(TS_LABEL_GENRE));
     [content addSubview:genreLabel];
     genrePopup = TCMakePopup(NSZeroRect, titles);
     [genrePopup setTarget:self];
     [genrePopup setAction:@selector(genreChanged:)];
     [content addSubview:genrePopup];
-    practiceLabel = TCMakeLabel(NSZeroRect, TCS("方式"));
+    practiceLabel = TCMakeLabel(NSZeroRect, TCL(TS_LABEL_PRACTICE));
     [content addSubview:practiceLabel];
     practicePopup = TCMakePopup(NSZeroRect,
-        [NSArray arrayWithObjects:TCS("自由練習"), TCS("1分間測定"), TCS("苦手克服"), nil]);
+        [NSArray arrayWithObjects:TCL(TS_PRACTICE_FREE), TCL(TS_PRACTICE_ONE_MINUTE), TCL(TS_PRACTICE_WEAK), nil]);
     [content addSubview:practicePopup];
-    judgeLabel = TCMakeLabel(NSZeroRect, TCS("判定"));
+    judgeLabel = TCMakeLabel(NSZeroRect, TCL(TS_LABEL_JUDGE));
     [content addSubview:judgeLabel];
     judgePopup = TCMakePopup(NSZeroRect,
-        [NSArray arrayWithObjects:TCS("誤入力で止める"), TCS("誤入力も残す"), nil]);
+        [NSArray arrayWithObjects:TCL(TS_JUDGE_STRICT), TCL(TS_JUDGE_FREE), nil]);
     [content addSubview:judgePopup];
 
     /* Return キーの既定ボタンにはしない（10.4 では青い点滅に常時 CPU を使うため） */
-    startButton = TCMakeButton(TCS("開始"), self, @selector(start:));
+    startButton = TCMakeButton(TCL(TS_START), self, @selector(start:));
     [content addSubview:startButton];
-    stopButton = TCMakeButton(TCS("終了"), self, @selector(stop:));
+    stopButton = TCMakeButton(TCL(TS_STOP), self, @selector(stop:));
     [stopButton setEnabled:NO];
     [content addSubview:stopButton];
 
     /* 問題文と、そのすぐ下に説明（位置は layoutProblem で問題文の高さに合わせる） */
-    problemField = TCMakeLabel(NSZeroRect, TCS("ジャンルと方式を選んで「開始」を押してください。"));
+    problemField = TCMakeLabel(NSZeroRect, TCL(TS_PROMPT_START));
     [[problemField cell] setWraps:YES];
     [problemField setFont:[NSFont systemFontOfSize:18]];
     [content addSubview:problemField];
@@ -727,7 +747,7 @@ static NSButton *TCMakeButton(NSString *title, id target, SEL action)
     [[reviewField cell] setWraps:YES];
     [reviewField setFont:[NSFont systemFontOfSize:13]];
     [content addSubview:reviewField];
-    reviewButton = TCMakeButton(TCS("今回のおさらい…"), self, @selector(showReview:));
+    reviewButton = TCMakeButton(TCL(TS_REVIEW_BUTTON), self, @selector(showReview:));
     [reviewButton setRefusesFirstResponder:YES];
     [reviewButton setEnabled:NO];
     [content addSubview:reviewButton];
@@ -757,14 +777,14 @@ static NSButton *TCMakeButton(NSString *title, id target, SEL action)
     [[resultField cell] setWraps:YES];
     [resultField setFont:[NSFont systemFontOfSize:14]];
     [content addSubview:resultField];
-    historyButton = TCMakeButton(TCS("履歴…"), self, @selector(showHistory:));
+    historyButton = TCMakeButton(TCL(TS_HISTORY_BUTTON), self, @selector(showHistory:));
     [content addSubview:historyButton];
-    weakButton = TCMakeButton(TCS("苦手分析…"), self, @selector(showWeakAnalysis:));
+    weakButton = TCMakeButton(TCL(TS_WEAK_BUTTON), self, @selector(showWeakAnalysis:));
     [content addSubview:weakButton];
 
     if ([genrePaths count] == 0) {
         [startButton setEnabled:NO];
-        [problemField setStringValue:TCS("アプリ内に問題TXTが見つかりません。")];
+        [problemField setStringValue:TCL(TS_NO_BUNDLED_PROBLEMS)];
     }
     [self showIdleKeyboard];
     [self updateKeyboardButton];
@@ -814,7 +834,7 @@ static NSButton *TCMakeButton(NSString *title, id target, SEL action)
 /* ▼ は開いている、▶ は閉じている（押すと開く） */
 - (void)updateKeyboardButton
 {
-    [keyboardButton setTitle:keyboardShown ? TCS("キーボード ▼") : TCS("キーボード ▶")];
+    [keyboardButton setTitle:keyboardShown ? TCL(TS_KEYBOARD_SHOWN) : TCL(TS_KEYBOARD_HIDDEN)];
 }
 
 - (void)toggleKeyboard:(id)sender
@@ -850,10 +870,49 @@ static NSButton *TCMakeButton(NSString *title, id target, SEL action)
     [self setLayout:TC_KB_US];
 }
 
+/* 表示言語を保存する。画面を作り直すのは大がかりなので、次回の起動から切り替える */
+- (void)chooseLanguage:(const char *)code
+{
+    tc_lang shown = (strcmp(code, "auto") == 0) ? tc_lang_get() : tc_lang_from_code(code);
+
+    if (strcmp(languageSetting, code) == 0) {
+        return;
+    }
+    strncpy(languageSetting, code, sizeof(languageSetting) - 1);
+    languageSetting[sizeof(languageSetting) - 1] = '\0';
+    if (history != NULL) {
+        tc_history_set_setting(history, "language", code);
+    }
+    /* 知らせは選んだ言語で出す（読める言語で確かめられるように） */
+    NSRunAlertPanel(TCS(tc_str_in(shown, TS_MENU_LANGUAGE)), @"%@", TCS(tc_str_in(shown, TS_OK)), nil, nil,
+                    TCS(tc_str_in(shown, TS_LANG_RESTART)));
+}
+
+- (void)useLanguageAuto:(id)sender
+{
+    [self chooseLanguage:"auto"];
+}
+
+- (void)useLanguageJapanese:(id)sender
+{
+    [self chooseLanguage:"ja"];
+}
+
+- (void)useLanguageEnglish:(id)sender
+{
+    [self chooseLanguage:"en"];
+}
+
 - (BOOL)validateMenuItem:(NSMenuItem *)item
 {
     SEL a = [item action];
-    if (a == @selector(toggleKeyboard:)) {
+    if (a == @selector(useLanguageAuto:)) {
+        [item setState:(strcmp(languageSetting, "auto") == 0) ? NSOnState : NSOffState];
+    } else if (a == @selector(useLanguageJapanese:)) {
+        [item setState:(strcmp(languageSetting, "ja") == 0) ? NSOnState : NSOffState];
+    } else if (a == @selector(useLanguageEnglish:)) {
+        [item setState:(strcmp(languageSetting, "en") == 0) ? NSOnState : NSOffState];
+    } else if (a == @selector(toggleKeyboard:)) {
         [item setState:keyboardShown ? NSOnState : NSOffState];
     } else if (a == @selector(useJISLayout:)) {
         [item setState:(keyboard == tc_keyboard_get(TC_KB_JIS)) ? NSOnState : NSOffState];
@@ -937,7 +996,7 @@ static double TCRandom01(void)
             }
             n = tc_utf8_encode(c->cp, buf);
             buf[n] = '\0';
-            name = (c->cp == ' ') ? TCS("スペース") : TCS(buf);
+            name = (c->cp == ' ') ? TCL(TS_SPACE) : TCS(buf);
             if ([names containsObject:name]) {
                 continue;
             }
@@ -952,20 +1011,16 @@ static double TCRandom01(void)
             char buf[8];
             size_t n = tc_utf8_encode(best->cp, buf);
             buf[n] = '\0';
-            [names addObject:(best->cp == ' ') ? TCS("スペース") : TCS(buf)];
+            [names addObject:(best->cp == ' ') ? TCL(TS_SPACE) : TCS(buf)];
             weak++;
         }
     }
     tc_weak_report_free(&r);
 
     if (weak == 0) {
-        return [NSString stringWithFormat:
-                TCS("苦手克服：直近 %d 日の記録では、まだ苦手と判定できる文字がありません。通常と同じように出題します。"),
-                WEAK_DAYS];
+        return TCSF(TS_WEAK_NONE, WEAK_DAYS);
     }
-    return [NSString stringWithFormat:
-            TCS("苦手克服：直近 %d 日の記録から、苦手な文字（%@）を含む問題を多めに出題します。通常の問題も混ざります。"),
-            WEAK_DAYS, [names componentsJoinedByString:@" "]];
+    return TCSF(TS_WEAK_INTRO, WEAK_DAYS, [[names componentsJoinedByString:@" "] UTF8String]);
 }
 
 - (void)start:(id)sender
@@ -982,8 +1037,7 @@ static double TCRandom01(void)
 
     st = tc_problemset_load_file(&problems, [[genrePaths objectAtIndex:g] fileSystemRepresentation]);
     if (st != TC_OK) {
-        [resultField setStringValue:[NSString stringWithFormat:TCS("問題を読み込めませんでした: %@"),
-                                     [NSString stringWithUTF8String:tc_status_message(st)]]];
+        [resultField setStringValue:TCSF(TS_LOAD_FAILED, tc_status_message(st))];
         return;
     }
     problemsLoaded = YES;
@@ -1144,7 +1198,7 @@ static double TCRandom01(void)
         mono = [NSFont boldSystemFontOfSize:13];
     }
     as = [[[NSMutableAttributedString alloc] init] autorelease];
-    [as appendAttributedString:[[[NSAttributedString alloc] initWithString:TCS("直前：")
+    [as appendAttributedString:[[[NSAttributedString alloc] initWithString:TCL(TS_PREVIOUS)
         attributes:[NSDictionary dictionaryWithObjectsAndKeys:
                     [NSFont systemFontOfSize:12], NSFontAttributeName,
                     [NSColor disabledControlTextColor], NSForegroundColorAttributeName, nil]] autorelease]];
@@ -1280,7 +1334,7 @@ static double TCRandom01(void)
     }
     if (!asciiProblems) {
         [keyboardView showGuideForChar:0];
-        [keyboardView setCaption:TCS("日本語の問題では次のキーは表示しません（ローマ字・かな入力で打ち方が違うため）")];
+        [keyboardView setCaption:TCL(TS_KB_CAPTION_JAPANESE)];
         return;
     }
     pr = &problems.items[current];
@@ -1289,7 +1343,7 @@ static double TCRandom01(void)
     if (len > prefix) {
         /* 「誤入力も残す」で誤りが残っている */
         [keyboardView showGuideForChar:0];
-        [keyboardView setCaption:TCS("誤りが残っています。Backspace（BS）で消してから続けてください")];
+        [keyboardView setCaption:TCL(TS_KB_CAPTION_ERROR)];
         return;
     }
     [keyboardView showGuideForChar:(prefix < pr->len) ? pr->text[prefix] : 0];
@@ -1299,7 +1353,7 @@ static double TCRandom01(void)
 - (void)showIdleKeyboard
 {
     [keyboardView showGuideForChar:0];
-    [keyboardView setCaption:TCS("同じ色のキーは同じ指で打ちます。F と J の印がホームポジションです")];
+    [keyboardView setCaption:TCL(TS_KB_CAPTION_IDLE)];
 }
 
 /* 練習の終了後: 今回誤入力のあったキーを表示 */
@@ -1350,9 +1404,9 @@ static double TCRandom01(void)
     }
     [keyboardView showLevels:lv texts:texts legend:NO];
     if (total > 0) {
-        [keyboardView setCaption:TCS("今回の練習：赤いキーで誤入力がありました（数字は回数）。緑は誤入力なし")];
+        [keyboardView setCaption:TCL(TS_KB_CAPTION_MISSES)];
     } else {
-        [keyboardView setCaption:TCS("今回の練習：誤入力はありませんでした")];
+        [keyboardView setCaption:TCL(TS_KB_CAPTION_NO_MISSES)];
     }
     free(att);
     free(mis);
@@ -1423,19 +1477,16 @@ static double TCRandom01(void)
     elapsed = tc_session_elapsed_ms(session, TCNowMs());
 
     if (st.attempts == 0 && st.corrections == 0) {
-        timeText = TCS("入力を始めると計測を開始します");
+        timeText = TCL(TS_TIME_WAITING);
     } else if (tc_session_paused(session, TCNowMs())) {
-        timeText = [NSString stringWithFormat:TCS("計測を止めています（%.1f 秒）。次の問題を打ち始めると再開"),
-                    (double)elapsed / 1000.0];
+        timeText = TCSF(TS_TIME_PAUSED, (double)elapsed / 1000.0);
     } else if (limit != 0) {
         /* 表示用の残り時間。終了判定は共通コアが行う */
-        timeText = [NSString stringWithFormat:TCS("残り %.1f 秒"),
-                    (double)(limit > elapsed ? limit - elapsed : 0) / 1000.0];
+        timeText = TCSF(TS_TIME_LEFT, (double)(limit > elapsed ? limit - elapsed : 0) / 1000.0);
     } else {
-        timeText = [NSString stringWithFormat:TCS("経過 %.1f 秒"), (double)elapsed / 1000.0];
+        timeText = TCSF(TS_TIME_ELAPSED, (double)elapsed / 1000.0);
     }
-    [statusField setStringValue:[NSString stringWithFormat:TCS("%@　　完了 %u 問　　誤入力 %u 回"),
-                                 timeText, (unsigned)st.completed, (unsigned)st.misses]];
+    [statusField setStringValue:TCSF(TS_STATUS_LINE, [timeText UTF8String], (unsigned)st.completed, (unsigned)st.misses)];
 }
 
 - (void)endSession
@@ -1458,21 +1509,18 @@ static double TCRandom01(void)
     [weakController reloadIfVisible];
     [self showSessionKeyboard];
 
-    speedText = (speed < 0) ? TCS("計測中（データ不足）") : [NSString stringWithFormat:TCS("%.1f 文字/分"), speed];
-    accText = (acc < 0) ? TCS("計測中（データ不足）") : [NSString stringWithFormat:@"%.1f %%", acc];
+    speedText = (speed < 0) ? TCL(TS_NOT_ENOUGH_DATA) : TCSF(TS_SPEED_CPM, speed);
+    accText = (acc < 0) ? TCL(TS_NOT_ENOUGH_DATA) : [NSString stringWithFormat:@"%.1f %%", acc];
 
-    [resultField setStringValue:[NSString stringWithFormat:
-        TCS("入力速度：%@　　正確性：%@\n"
-            "正しく入力した文字：%u 文字　完了：%u 問　誤入力：%u 回　訂正：%u 回　時間：%.1f 秒\n"
-            "%@"),
-        speedText, accText,
+    [resultField setStringValue:TCSF(TS_RESULT,
+        [speedText UTF8String], [accText UTF8String],
         (unsigned)st.correct_chars, (unsigned)st.completed, (unsigned)st.misses,
-        (unsigned)st.corrections, (double)st.elapsed_ms / 1000.0, historyText]];
-    [statusField setStringValue:TCS("終了しました。")];
+        (unsigned)st.corrections, (double)st.elapsed_ms / 1000.0, [historyText UTF8String])];
+    [statusField setStringValue:TCL(TS_FINISHED)];
 
     [self releaseSession];
     [inputView setString:@""];
-    [problemField setStringValue:TCS("ジャンルと方式を選んで「開始」を押してください。")];
+    [problemField setStringValue:TCL(TS_PROMPT_START)];
     [noteField setStringValue:@""];
     [self layoutProblem];
     [self setControlsRunning:NO];

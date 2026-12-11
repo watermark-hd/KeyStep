@@ -4,6 +4,7 @@
 #include "tc_history_internal.h"
 #include "tc_problemset.h"
 #include "tc_utf8.h"
+#include "tc_lang.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -737,10 +738,8 @@ static FILE *open_for_write(const char *path)
 
 tc_status tc_history_export_csv(tc_history *h, const char *path)
 {
-    static const char *HEADER =
-        "id,開始日時,開始日時(UTC),問題セットID,問題セットの版,ジャンル,練習方式,判定方式,入力方式,"
-        "時間制限(ミリ秒),経過時間(ミリ秒),正しく入力した文字数,入力試行数,正しい入力試行数,"
-        "誤入力数,訂正数,完了問題数,入力速度(文字/分),正確性(%),実行環境,アプリの版\r\n";
+    /* 見出しは表示言語に合わせる（列の並びは EXPORT_COLUMNS と同じ） */
+    const char *HEADER = tc_str(TS_CSV_HEADER);
     sqlite3_stmt *st = NULL;
     FILE *fp;
     int rc, col, ncol;
