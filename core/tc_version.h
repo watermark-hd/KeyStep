@@ -7,7 +7,7 @@
 #ifndef TC_VERSION_H
 #define TC_VERSION_H
 
-#define TC_APP_VERSION "1.1.0"
+#define TC_APP_VERSION "1.2.0"
 
 /* 「KeyStep について」に表示する作者とサイト（UTF-8） */
 #define TC_APP_NAME    "KeyStep"
@@ -16,7 +16,7 @@
 
 /* Windows の版の情報用（TC_APP_VERSION と同じ値にする） */
 #define TC_VER_MAJOR 1
-#define TC_VER_MINOR 1
+#define TC_VER_MINOR 2
 #define TC_VER_PATCH 0
 
 #endif

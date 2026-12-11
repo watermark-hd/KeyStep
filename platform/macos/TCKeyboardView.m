@@ -134,15 +134,15 @@ static void TCDrawCentered(NSString *s, NSRect r, NSDictionary *attrs)
 
     if (cp != 0 && tc_keyboard_lookup(kb, cp, &key, &shift)) {
         const tc_key *k = &kb->keys[key];
-        NSString *name = (k->role == TC_KEY_SPACE) ? TCS("スペース") : TCS(k->label);
+        NSString *name = (k->role == TC_KEY_SPACE) ? TCL(TS_SPACE) : TCS(k->label);
         if (shift) {
             sk = tc_keyboard_shift_key(kb, (tc_finger)k->finger);
-            text = [NSString stringWithFormat:TCS("次のキー：%@ ＋ %@　（%@ ＋ %@）"),
-                    (sk != NO_KEY && kb->keys[sk].role == TC_KEY_SHIFT_L) ? TCS("左Shift") : TCS("右Shift"),
-                    name, TCS(tc_finger_name(k->finger)),
-                    (sk != NO_KEY && kb->keys[sk].role == TC_KEY_SHIFT_L) ? TCS("左手小指") : TCS("右手小指")];
+            text = TCSF(TS_NEXT_KEY_SHIFT,
+                    tc_str((sk != NO_KEY && kb->keys[sk].role == TC_KEY_SHIFT_L) ? TS_SHIFT_LEFT : TS_SHIFT_RIGHT),
+                    [name UTF8String], tc_finger_name(k->finger),
+                    tc_str((sk != NO_KEY && kb->keys[sk].role == TC_KEY_SHIFT_L) ? TS_FINGER_L_PINKY : TS_FINGER_R_PINKY));
         } else {
-            text = [NSString stringWithFormat:TCS("次のキー：%@　（%@）"), name, TCS(tc_finger_name(k->finger))];
+            text = TCSF(TS_NEXT_KEY, [name UTF8String], tc_finger_name(k->finger));
         }
     } else {
         key = NO_KEY;
@@ -178,7 +178,7 @@ static void TCDrawCentered(NSString *s, NSRect r, NSDictionary *attrs)
 - (void)drawLegendAt:(NSPoint)p
 {
     static const int order[4] = { TC_LEVEL_GOOD, TC_LEVEL_PRACTICE, TC_LEVEL_WEAK, TC_LEVEL_NODATA };
-    NSArray *names = [NSArray arrayWithObjects:TCS("得意"), TCS("要練習"), TCS("苦手"), TCS("データ不足"), nil];
+    NSArray *names = [NSArray arrayWithObjects:TCL(TS_LEVEL_GOOD), TCL(TS_LEVEL_PRACTICE), TCL(TS_LEVEL_WEAK), TCL(TS_LEVEL_NODATA), nil];
     NSDictionary *attrs = [NSDictionary dictionaryWithObjectsAndKeys:
                            [NSFont systemFontOfSize:11], NSFontAttributeName,
                            [NSColor controlTextColor], NSForegroundColorAttributeName, nil];

@@ -42,12 +42,12 @@ SQLITE_DEFS = -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION \
               -DSQLITE_ENABLE_LOCKING_STYLE=0 -DSQLITE_DQS=0 -DSQLITE_DEFAULT_MEMSTATUS=0
 SQLITE_SRC  = third_party/sqlite/sqlite3.c
 
-CORE_SRC = core/tc_utf8.c core/tc_problemset.c core/tc_session.c core/tc_history.c core/tc_weak.c core/tc_keyboard.c
+CORE_SRC = core/tc_utf8.c core/tc_problemset.c core/tc_session.c core/tc_history.c core/tc_weak.c core/tc_keyboard.c core/tc_lang.c
 CORE_OBJ = $(CORE_SRC:core/%.c=$(BUILD)/%.o)
 VERSION := $(shell sed -n 's/.*TC_APP_VERSION "\(.*\)".*/\1/p' core/tc_version.h)
 
 CORE_HDR = core/tc_version.h core/tc_common.h core/tc_utf8.h core/tc_problemset.h core/tc_session.h core/tc_history.h \
-           core/tc_history_internal.h core/tc_weak.h core/tc_keyboard.h
+           core/tc_history_internal.h core/tc_weak.h core/tc_keyboard.h core/tc_lang.h
 SQLITE_OBJ = $(BUILD)/sqlite3.o
 LIB      = $(BUILD)/libtcore.a
 TEST     = $(BUILD)/test_core
@@ -94,14 +94,15 @@ app: $(APP)
 $(MAC_SQLITE_OBJ): $(SQLITE_SRC) | $(BUILD)
 	$(CC) -O2 $(MAC_ARCH) $(SQLITE_DEFS) -c $(SQLITE_SRC) -o $@
 
-$(APP): $(MAC_SRC) $(MAC_HDR) $(MAC_SQLITE_OBJ) platform/macos/Info.plist platform/macos/TypingApp.icns
+$(APP): $(MAC_SRC) $(MAC_HDR) $(MAC_SQLITE_OBJ) platform/macos/Info.plist platform/macos/TypingApp.icns $(wildcard problems_en/*.txt)
 	rm -rf $@
-	mkdir -p $@/Contents/MacOS $@/Contents/Resources/problems
+	mkdir -p $@/Contents/MacOS $@/Contents/Resources/problems/en $@/Contents/Resources/en.lproj $@/Contents/Resources/ja.lproj
 	$(CC) $(MAC_FLAGS) $(MAC_ARCH) $(MAC_SRC) $(MAC_SQLITE_OBJ) -framework Cocoa -o $@/Contents/MacOS/KeyStep
 	sed -e 's/@VERSION@/$(VERSION)/g' -e 's/@MINOS@/$(MAC_MINOS)/g' platform/macos/Info.plist > $@/Contents/Info.plist
 	cp platform/macos/TypingApp.icns $@/Contents/Resources/
 	printf 'APPL????' > $@/Contents/PkgInfo
 	cp [0-9]*.txt $@/Contents/Resources/problems/
+	cp problems_en/[0-9]*.txt $@/Contents/Resources/problems/en/
 
 app-legacy:
 	$(MAKE) app CC=gcc-4.0 BUILD=build-legacy MAC_MINOS=10.4 \
@@ -134,16 +135,17 @@ $(WIN_BUILD)/TypingApp-res.o: platform/windows/TypingApp.rc platform/windows/Typ
 	mkdir -p $(WIN_BUILD)
 	$(WIN_TOOL)-windres -c 65001 -Icore -Iplatform/windows platform/windows/TypingApp.rc -O coff -o $@
 
-$(WIN_APP): $(WIN_SRC) $(WIN_HDR) $(WIN_BUILD)/win-sqlite3.o $(WIN_BUILD)/TypingApp-res.o [0-9]*.txt
+$(WIN_APP): $(WIN_SRC) $(WIN_HDR) $(WIN_BUILD)/win-sqlite3.o $(WIN_BUILD)/TypingApp-res.o [0-9]*.txt $(wildcard problems_en/*.txt)
 	rm -rf $(WIN_DIR)
-	mkdir -p $(WIN_DIR)/problems
+	mkdir -p $(WIN_DIR)/problems/en
 	$(WIN_CC) $(WIN_FLAGS) -mwindows -static $(WIN_SRC) $(WIN_BUILD)/win-sqlite3.o $(WIN_BUILD)/TypingApp-res.o \
 	  -limm32 -lcomctl32 -lcomdlg32 -lgdi32 -lshell32 -lole32 -o $@
 	$(WIN_TOOL)-strip $@
 	cp [0-9]*.txt $(WIN_DIR)/problems/
+	cp problems_en/[0-9]*.txt $(WIN_DIR)/problems/en/
 
 # ---- 配布用ディスクイメージ ----
-# 中身：KeyStep.app、Applications へのリンク、README.txt（BOM 付き UTF-8。Tiger のテキストエディットでも読める）
+# 中身：KeyStep.app、Applications へのリンク、README.txt・README_en.txt（BOM 付き UTF-8。Tiger のテキストエディットでも読める）
 DIST     = dist
 DMG_NAME = KeyStep-$(VERSION)-mac
 DMG_SIGN = codesign --force -s -
@@ -163,6 +165,7 @@ dmg-image:
 	ln -s /Applications $(APP_DIR)/dmg/Applications
 	printf '\357\273\277' > $(APP_DIR)/dmg/README.txt
 	sed 's/@VERSION@/$(VERSION)/g' platform/macos/README.txt >> $(APP_DIR)/dmg/README.txt
+	sed 's/@VERSION@/$(VERSION)/g' platform/macos/README_en.txt > $(APP_DIR)/dmg/README_en.txt
 	hdiutil create -srcfolder $(APP_DIR)/dmg -fs HFS+ -volname "KeyStep $(VERSION)" \
 	  -format UDZO -imagekey zlib-level=9 -o $(DIST)/$(DMG_FILE)
 	# 拡張属性（FinderInfo など）を消す。付いたままだと、新しい Mac から Tiger のファイル共有へ
@@ -171,7 +174,7 @@ dmg-image:
 	rm -rf $(APP_DIR)/dmg
 
 # ---- Windows 版の配布用 zip（64 ビット版と 32 ビット版） ----
-# 中身：KeyStep\KeyStep.exe、problems、README.txt（BOM 付き UTF-8・CRLF。Windows 7 のメモ帳でも読める）
+# 中身：KeyStep\KeyStep.exe、problems、README.txt・README_en.txt（BOM 付き UTF-8・CRLF。Windows 7 のメモ帳でも読める）
 win-zip:
 	$(MAKE) win-zip-arch WIN_ARCH=x86_64 ZIP_SUFFIX=win64
 	$(MAKE) win-zip-arch WIN_ARCH=i686 ZIP_SUFFIX=win32
@@ -180,9 +183,18 @@ win-zip-arch: $(WIN_APP)
 	mkdir -p $(DIST)
 	printf '\357\273\277' > $(WIN_DIR)/README.txt
 	sed -e 's/@VERSION@/$(VERSION)/g' -e 's/$$/\r/' platform/windows/README.txt >> $(WIN_DIR)/README.txt
+	sed -e 's/@VERSION@/$(VERSION)/g' -e 's/$$/\r/' platform/windows/README_en.txt > $(WIN_DIR)/README_en.txt
 	python3 tools/make_zip.py $(DIST)/KeyStep-$(VERSION)-$(ZIP_SUFFIX).zip $(WIN_DIR)
+
+# ---- 追加問題集の配布用 zip（problem_packs の中身） ----
+PACK_NAME = KeyStep-問題集-1
+packs-zip:
+	rm -rf $(BUILD)/$(PACK_NAME)
+	mkdir -p $(BUILD)/$(PACK_NAME) $(DIST)
+	cp problem_packs/*.txt $(BUILD)/$(PACK_NAME)/
+	python3 tools/make_zip.py $(DIST)/KeyStep-problems-1.zip $(BUILD)/$(PACK_NAME)
 
 clean:
 	rm -rf $(BUILD) build-legacy build-win-*
 
-.PHONY: all test clean app app-legacy dmg dmg-legacy dmg-image win win-zip win-zip-arch
+.PHONY: all test clean app app-legacy dmg dmg-legacy dmg-image win win-zip win-zip-arch packs-zip

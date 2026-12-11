@@ -4,6 +4,7 @@
  * 判定・計測・記録はすべて共通コアで行い、ここでは表示と入力の受け渡しだけを行う。
  * 画面の構成と動きは Mac 版（platform/macos/TCController.m）に合わせる。
  */
+#include "tc_lang.h"
 #include "tc_win_util.h"
 #include "tc_win_text.h"
 #include "tc_win_keyboard.h"
@@ -56,6 +57,7 @@ enum {
     ID_KEYBOARD_BTN, ID_REVIEW, ID_HISTORY, ID_WEAK,
     /* メニュー */
     IDM_HISTORY = 200, IDM_WEAK, IDM_KEYBOARD, IDM_JIS, IDM_US, IDM_ADD, IDM_FOLDER, IDM_EXIT, IDM_ABOUT,
+    IDM_LANG_AUTO, IDM_LANG_JA, IDM_LANG_EN,
     ID_TIMER = 1, ID_ANIM = 2
 };
 
@@ -113,6 +115,9 @@ static struct {
 
     tc_history *history;
     char       *history_error;   /* 開けなかった理由（UTF-8） */
+
+    char        lang_setting[8]; /* 表示言語の設定（"auto"・"ja"・"en"）。変更は次回の起動から */
+    char        lang_arg[8];     /* 起動引数 --lang=ja / --lang=en（動作確認用。設定より優先） */
 } app;
 
 /* ---- 文字列の組み立て ---- */
@@ -187,7 +192,7 @@ static void open_history(void)
     tc_status st;
 
     if (dir == NULL) {
-        app.history_error = fmt("履歴の保存場所が見つかりません。");
+        app.history_error = fmt(tc_str(TS_HISTORY_NO_DIR));
         return;
     }
     swprintf(path, sizeof(path) / sizeof(path[0]), L"%ls\\history.sqlite3", dir);
@@ -197,19 +202,37 @@ static void open_history(void)
     free(u);
     if (st != TC_OK) {
         app.history = NULL;
-        app.history_error = fmt("履歴を開けませんでした（%s）。練習結果は保存されません。", tc_status_message(st));
+        app.history_error = fmt(tc_str(TS_HISTORY_OPEN_FAILED), tc_status_message(st));
     }
 }
 
-/* 設定（キーボード配列・表示）を読む。保存場所はすべての版で共通の履歴データベース */
+/*
+ * 設定（表示言語・キーボード配列・表示）を読む。保存場所はすべての版で共通の履歴データベース。
+ * 表示言語は 起動引数 --lang → 保存した設定 → Windows の表示言語 の順に決める。
+ * 画面・メニュー・書体を作る前に呼ぶ。
+ */
 static void load_settings(void)
 {
     char buf[16];
 
-    app.kb = tc_keyboard_get(TC_KB_JIS);
+    tc_lang_set(PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_JAPANESE ? TC_LANG_JA : TC_LANG_EN);
+    strcpy(app.lang_setting, "auto");
+    if (app.history != NULL &&
+        tc_history_get_setting(app.history, "language", "auto", buf, sizeof(buf)) == TC_OK &&
+        (strcmp(buf, "ja") == 0 || strcmp(buf, "en") == 0)) {
+        strcpy(app.lang_setting, buf);
+        tc_lang_set(tc_lang_from_code(buf));
+    }
+    if (app.lang_arg[0] != '\0') {
+        tc_lang_set(tc_lang_from_code(app.lang_arg));
+    }
+
+    /* キーボード配列の初期値は表示言語に合わせる（英語なら US 配列） */
+    app.kb = tc_keyboard_get(tc_lang_get() == TC_LANG_EN ? TC_KB_US : TC_KB_JIS);
     app.kb_shown = 1;
     if (app.history != NULL) {
-        if (tc_history_get_setting(app.history, "keyboard", "jis", buf, sizeof(buf)) == TC_OK) {
+        if (tc_history_get_setting(app.history, "keyboard", tc_lang_get() == TC_LANG_EN ? "us" : "jis",
+                                   buf, sizeof(buf)) == TC_OK) {
             app.kb = tc_keyboard_get(tc_keyboard_from_name(buf));
         }
         if (tc_history_get_setting(app.history, "show_keyboard", "1", buf, sizeof(buf)) == TC_OK) {
@@ -245,8 +268,8 @@ static int cmp_wstr(const void *a, const void *b)
     return wcscmp(*(wchar_t *const *)a, *(wchar_t *const *)b);
 }
 
-/* フォルダ内の問題TXTを集める */
-static void collect(const wchar_t *dir, int user)
+/* フォルダ内の問題TXTを集める。prefix は問題セットIDの前に付ける印（付属の日本語の問題は空） */
+static void collect(const wchar_t *dir, const char *prefix, int user)
 {
     wchar_t pattern[MAX_PATH + 16];
     WIN32_FIND_DATAW fd;
@@ -297,11 +320,10 @@ static void collect(const wchar_t *dir, int user)
         }
         base = tw_w2u(names[i], -1);
         nm = genre_name(base);
+        g->set_id = fmt("%s%s", prefix, base);
         if (user) {
-            g->set_id = fmt("my:%s", base);
-            g->name = fmt("%s（自作）", nm);
+            g->name = fmt(tc_str(TS_GENRE_USER), nm);
         } else {
-            g->set_id = fmt("%s", base);
             g->name = fmt("%s", nm);
         }
         free(base);
@@ -314,31 +336,42 @@ static void collect(const wchar_t *dir, int user)
     free(names);
 }
 
+/*
+ * 付属の問題（exe と同じ場所の problems）と自作の問題を探す。
+ * 付属の問題は表示言語で分ける（日本語は problems、英語は problems\\en）。自作の問題はどちらでも出す。
+ */
 static void find_genres(void)
 {
-    wchar_t exe[MAX_PATH], *p, *user;
+    wchar_t exe[MAX_PATH + 16], *p, *user;
+    int en = (tc_lang_get() == TC_LANG_EN);
 
     GetModuleFileNameW(NULL, exe, MAX_PATH);
     p = wcsrchr(exe, L'\\');
     if (p != NULL) {
-        wcscpy(p, L"\\problems");
+        wcscpy(p, en ? L"\\problems\\en" : L"\\problems");
     }
-    collect(exe, 0);
+    collect(exe, en ? "en:" : "", 0);
     user = data_dir(L"problems");
     if (user != NULL) {
-        collect(user, 1);
+        collect(user, "my:", 1);
         free(user);
     }
 }
 
 /* ---- 書体 ---- */
 
-static const wchar_t *const UI_FACES[]   = { L"Meiryo UI", L"Yu Gothic UI", L"MS UI Gothic", NULL };
-static const wchar_t *const JP_FACES[]   = { L"Meiryo", L"Yu Gothic", L"MS Gothic", NULL };
+static const wchar_t *const UI_FACES_JA[]   = { L"Meiryo UI", L"Yu Gothic UI", L"MS UI Gothic", NULL };
+static const wchar_t *const JP_FACES_JA[]   = { L"Meiryo", L"Yu Gothic", L"MS Gothic", NULL };
 static const wchar_t *const MONO_FACES[] = { L"Consolas", L"Courier New", NULL };
+/* 英語表示用。日本語版以外の Windows には日本語の書体が入っていないことがあるため Segoe UI を先にする */
+static const wchar_t *const UI_FACES_EN[] = { L"Segoe UI", L"Tahoma", L"Meiryo UI", NULL };
+static const wchar_t *const JP_FACES_EN[] = { L"Segoe UI", L"Tahoma", L"Meiryo", NULL };
 
 static void make_fonts(void)
 {
+    const wchar_t *const *UI_FACES = (tc_lang_get() == TC_LANG_EN) ? UI_FACES_EN : UI_FACES_JA;
+    const wchar_t *const *JP_FACES = (tc_lang_get() == TC_LANG_EN) ? JP_FACES_EN : JP_FACES_JA;
+
     app.ui_font          = tw_font(UI_FACES, 14, 0);
     app.problem_jp       = tw_font(JP_FACES, 26, 0);
     app.problem_jp_small = tw_font(JP_FACES, 18, 0);
@@ -600,7 +633,7 @@ static void clear_text(HWND h)
 static void show_idle_keyboard(void)
 {
     tw_keyboard_guide(app.keyboard_view, 0);
-    tw_keyboard_caption(app.keyboard_view, "同じ色のキーは同じ指で打ちます。F と J の印がホームポジションです");
+    tw_keyboard_caption(app.keyboard_view, tc_str(TS_KB_CAPTION_IDLE));
 }
 
 /* 次に押すキーを案内する（半角の問題だけ。日本語は日本語入力の打ち方が人によって違うため案内しない） */
@@ -615,7 +648,7 @@ static void update_keyboard_guide(void)
     if (!app.ascii) {
         tw_keyboard_guide(app.keyboard_view, 0);
         tw_keyboard_caption(app.keyboard_view,
-                            "日本語の問題では次のキーは表示しません（ローマ字・かな入力で打ち方が違うため）");
+                            tc_str(TS_KB_CAPTION_JAPANESE));
         return;
     }
     pr = &app.problems.items[app.current];
@@ -624,7 +657,7 @@ static void update_keyboard_guide(void)
     if (len > prefix) {
         /* 「誤入力も残す」で誤りが残っている */
         tw_keyboard_guide(app.keyboard_view, 0);
-        tw_keyboard_caption(app.keyboard_view, "誤りが残っています。Backspace（BS）で消してから続けてください");
+        tw_keyboard_caption(app.keyboard_view, tc_str(TS_KB_CAPTION_ERROR));
         return;
     }
     tw_keyboard_guide(app.keyboard_view, (prefix < pr->len) ? pr->text[prefix] : 0);
@@ -676,8 +709,8 @@ static void show_session_keyboard(void)
     }
     tw_keyboard_levels(app.keyboard_view, lv, (const char *const *)texts, 0);
     tw_keyboard_caption(app.keyboard_view, total > 0
-                        ? "今回の練習：赤いキーで誤入力がありました（数字は回数）。緑は誤入力なし"
-                        : "今回の練習：誤入力はありませんでした");
+                        ? tc_str(TS_KB_CAPTION_MISSES)
+                        : tc_str(TS_KB_CAPTION_NO_MISSES));
     for (i = 0; i < n; i++) {
         free(texts[i]);
     }
@@ -690,7 +723,7 @@ static void show_session_keyboard(void)
 /* ▼ は開いている、▶ は閉じている（押すと開く） */
 static void update_keyboard_button(void)
 {
-    tw_set_text(app.keyboard_btn, app.kb_shown ? "キーボード ▼" : "キーボード ▶");
+    tw_set_text(app.keyboard_btn, app.kb_shown ? tc_str(TS_KEYBOARD_SHOWN) : tc_str(TS_KEYBOARD_HIDDEN));
     CheckMenuItem(app.menu, IDM_KEYBOARD, app.kb_shown ? MF_CHECKED : MF_UNCHECKED);
     CheckMenuItem(app.menu, IDM_JIS, app.kb == tc_keyboard_get(TC_KB_JIS) ? MF_CHECKED : MF_UNCHECKED);
     CheckMenuItem(app.menu, IDM_US, app.kb == tc_keyboard_get(TC_KB_US) ? MF_CHECKED : MF_UNCHECKED);
@@ -886,16 +919,16 @@ static void update_status(void)
     elapsed = tc_session_elapsed_ms(app.session, now);
 
     if (st.attempts == 0 && st.corrections == 0) {
-        t = fmt("入力を始めると計測を開始します");
+        t = fmt(tc_str(TS_TIME_WAITING));
     } else if (tc_session_paused(app.session, now)) {
-        t = fmt("計測を止めています（%.1f 秒）。次の問題を打ち始めると再開", (double)elapsed / 1000.0);
+        t = fmt(tc_str(TS_TIME_PAUSED), (double)elapsed / 1000.0);
     } else if (limit != 0) {
         /* 表示用の残り時間。終了判定は共通コアが行う */
-        t = fmt("残り %.1f 秒", (double)(limit > elapsed ? limit - elapsed : 0) / 1000.0);
+        t = fmt(tc_str(TS_TIME_LEFT), (double)(limit > elapsed ? limit - elapsed : 0) / 1000.0);
     } else {
-        t = fmt("経過 %.1f 秒", (double)elapsed / 1000.0);
+        t = fmt(tc_str(TS_TIME_ELAPSED), (double)elapsed / 1000.0);
     }
-    s = fmt("%s　　完了 %u 問　　誤入力 %u 回", t, (unsigned)st.completed, (unsigned)st.misses);
+    s = fmt(tc_str(TS_STATUS_LINE), t, (unsigned)st.completed, (unsigned)st.misses);
     tw_set_text(app.status_label, s);
     free(t);
     free(s);
@@ -955,7 +988,7 @@ static void note_completed(size_t idx)
         return;
     }
     add_review(pr->utf8, pr->note);
-    a = tw_u2w("直前：");
+    a = tw_u2w(tc_str(TS_PREVIOUS));
     b = tw_u2w(pr->utf8);
     c = tw_u2w(pr->note);
     la = (int)wcslen(a);
@@ -1095,7 +1128,7 @@ static char *prepare_weak(void)
             names = cat(names, " ");
         }
         if (best->cp == ' ') {
-            names = cat(names, "スペース");
+            names = cat(names, tc_str(TS_SPACE));
         } else {
             char buf[8];
             size_t n = tc_utf8_encode(best->cp, buf);
@@ -1106,10 +1139,10 @@ static char *prepare_weak(void)
     tc_weak_report_free(&r);
 
     if (weak == 0) {
-        msg = fmt("苦手克服：直近 %d 日の記録では、まだ苦手と判定できる文字がありません。通常と同じように出題します。",
+        msg = fmt(tc_str(TS_WEAK_NONE),
                   WEAK_DAYS);
     } else {
-        msg = fmt("苦手克服：直近 %d 日の記録から、苦手な文字（%s）を含む問題を多めに出題します。通常の問題も混ざります。",
+        msg = fmt(tc_str(TS_WEAK_INTRO),
                   WEAK_DAYS, names);
     }
     free(names);
@@ -1133,7 +1166,7 @@ static void start(void)
     st = tc_problemset_load_file(&app.problems, u);
     free(u);
     if (st != TC_OK) {
-        char *m = fmt("問題を読み込めませんでした: %s", tc_status_message(st));
+        char *m = fmt(tc_str(TS_LOAD_FAILED), tc_status_message(st));
         tw_set_text(app.result_label, m);
         free(m);
         return;
@@ -1234,24 +1267,24 @@ static char *goal_text(void)
         return fmt("");
     }
     if (cs == TC_GOAL_SHORT || as == TC_GOAL_SHORT) {
-        return fmt("\n目標：%u 秒以上の練習で判定します。", (unsigned)(TC_HISTORY_MIN_ELAPSED_MS / 1000));
+        return fmt(tc_str(TS_GOAL_SHORT), (unsigned)(TC_HISTORY_MIN_ELAPSED_MS / 1000));
     }
-    s = fmt("\n目標　");
+    s = fmt(tc_str(TS_GOAL_HEAD));
     if (cs == TC_GOAL_MET) {
-        t = fmt("入力速度 %.0f 文字/分：達成！　", goal.cpm);
+        t = fmt(tc_str(TS_GOAL_CPM_MET), goal.cpm);
         s = cat(s, t);
         free(t);
     } else if (cs == TC_GOAL_NOT_MET) {
-        t = fmt("入力速度 %.0f 文字/分：あと %.1f　", goal.cpm, goal.cpm - tc_stats_speed_cpm(&st));
+        t = fmt(tc_str(TS_GOAL_CPM_LEFT), goal.cpm, goal.cpm - tc_stats_speed_cpm(&st));
         s = cat(s, t);
         free(t);
     }
     if (as == TC_GOAL_MET) {
-        t = fmt("正確性 %.1f%%：達成！", goal.accuracy);
+        t = fmt(tc_str(TS_GOAL_ACC_MET), goal.accuracy);
         s = cat(s, t);
         free(t);
     } else if (as == TC_GOAL_NOT_MET) {
-        t = fmt("正確性 %.1f%%：あと %.1f%%", goal.accuracy, goal.accuracy - tc_stats_accuracy(&st));
+        t = fmt(tc_str(TS_GOAL_ACC_LEFT), goal.accuracy, goal.accuracy - tc_stats_accuracy(&st));
         s = cat(s, t);
         free(t);
     }
@@ -1288,26 +1321,26 @@ static char *save_history(void)
 
     st = tc_history_save(app.history, &info, app.session, &id);
     if (st == TC_ERR_EMPTY) {
-        return fmt("入力がなかったため、記録は保存していません。");
+        return fmt(tc_str(TS_SAVE_EMPTY));
     }
     if (st != TC_OK || tc_history_compare_with_past(app.history, id, &cmp) != TC_OK) {
-        return fmt("記録を保存できませんでした（%s）。", tc_status_message(st == TC_OK ? TC_ERR_DB : st));
+        return fmt(tc_str(TS_SAVE_FAILED), tc_status_message(st == TC_OK ? TC_ERR_DB : st));
     }
     if (!cmp.eligible) {
-        return fmt("記録を保存しました。%u 秒未満の練習は自己ベストの比較対象外です。",
+        return fmt(tc_str(TS_SAVE_SHORT),
                    (unsigned)(TC_HISTORY_MIN_ELAPSED_MS / 1000));
     }
     stats = tc_session_stats(app.session);
     cur = tc_stats_speed_cpm(&stats);
     if (cmp.is_new_best && cmp.has_best) {
-        msg = fmt("自己ベスト更新（これまで %.1f 文字/分）", cmp.best_cpm);
+        msg = fmt(tc_str(TS_BEST_NEW), cmp.best_cpm);
     } else if (cmp.is_new_best) {
-        msg = fmt("この条件での初めての記録です");
+        msg = fmt(tc_str(TS_BEST_FIRST));
     } else {
-        msg = fmt("自己ベスト %.1f 文字/分", cmp.best_cpm);
+        msg = fmt(tc_str(TS_BEST), cmp.best_cpm);
     }
     if (cmp.has_previous) {
-        t = fmt("　　前回 %.1f 文字/分（%+.1f）", cmp.prev_cpm, cur - cmp.prev_cpm);
+        t = fmt(tc_str(TS_PREV), cmp.prev_cpm, cur - cmp.prev_cpm);
         msg = cat(msg, t);
         free(t);
     }
@@ -1334,15 +1367,13 @@ static void end_session(void)
     hist = save_history();
     show_session_keyboard();
 
-    speed_t = (speed < 0) ? fmt("計測中（データ不足）") : fmt("%.1f 文字/分", speed);
-    acc_t = (acc < 0) ? fmt("計測中（データ不足）") : fmt("%.1f %%", acc);
-    res = fmt("入力速度：%s　　正確性：%s\n"
-              "正しく入力した文字：%u 文字　完了：%u 問　誤入力：%u 回　訂正：%u 回　時間：%.1f 秒\n"
-              "%s",
+    speed_t = (speed < 0) ? fmt(tc_str(TS_NOT_ENOUGH_DATA)) : fmt(tc_str(TS_SPEED_CPM), speed);
+    acc_t = (acc < 0) ? fmt(tc_str(TS_NOT_ENOUGH_DATA)) : fmt("%.1f %%", acc);
+    res = fmt(tc_str(TS_RESULT),
               speed_t, acc_t, (unsigned)st.correct_chars, (unsigned)st.completed, (unsigned)st.misses,
               (unsigned)st.corrections, (double)st.elapsed_ms / 1000.0, hist);
     tw_set_text(app.result_label, res);
-    tw_set_text(app.status_label, "終了しました。");
+    tw_set_text(app.status_label, tc_str(TS_FINISHED));
     free(speed_t);
     free(acc_t);
     free(hist);
@@ -1350,7 +1381,7 @@ static void end_session(void)
 
     release_session();
     update_input();
-    show_message_problem("ジャンルと方式を選んで「開始」を押してください。");
+    show_message_problem(tc_str(TS_PROMPT_START));
     set_running(0);
     SetFocus(app.start_btn);
     tw_history_reload_if_visible();
@@ -1511,7 +1542,7 @@ static void reload_genres(int changed_only)
         }
     }
     if (app.genre_count == 0) {
-        wchar_t *w = tw_u2w("（問題がありません）");
+        wchar_t *w = tw_u2w(tc_str(TS_NO_PROBLEMS));
         SendMessageW(app.genre_combo, CB_ADDSTRING, 0, (LPARAM)w);
         free(w);
     }
@@ -1520,9 +1551,9 @@ static void reload_genres(int changed_only)
     set_running(0);
     send_genres_to_weak();
     if (app.genre_count == 0) {
-        show_message_problem("問題TXTが見つかりません。zip ファイルは「すべて展開」してから KeyStep.exe を開いてください（同じ場所に problems フォルダが必要です）。");
+        show_message_problem(tc_str(TS_NO_PROBLEM_FILES_WIN));
     } else {
-        show_message_problem("ジャンルと方式を選んで「開始」を押してください。");
+        show_message_problem(tc_str(TS_PROMPT_START));
     }
     genre_changed();
 }
@@ -1586,7 +1617,7 @@ static void show_review(void)
     if (app.review_win == NULL) {
         WNDCLASSEXW wc;
         LVCOLUMNW col;
-        wchar_t *c1 = tw_u2w("問題文"), *c2 = tw_u2w("説明");
+        wchar_t *c1 = tw_u2w(tc_str(TS_COL_PROBLEM)), *c2 = tw_u2w(tc_str(TS_NOTE));
         memset(&wc, 0, sizeof(wc));
         wc.cbSize = sizeof(wc);
         wc.lpfnWndProc = review_proc;
@@ -1621,7 +1652,7 @@ static void show_review(void)
             MoveWindow(app.review_list, 0, 0, rc.right, rc.bottom, TRUE);
         }
     }
-    title = fmt("今回のおさらい（%s・%u 問）",
+    title = fmt(tc_str(TS_REVIEW_TITLE),
                 app.genre_index < app.genre_count ? app.genres[app.genre_index].name : "",
                 (unsigned)app.review_count);
     wt = tw_u2w(title);
@@ -1659,9 +1690,9 @@ static HRESULT CALLBACK about_cb(HWND h, UINT msg, WPARAM wp, LPARAM lp, LONG_PT
 static void show_about(void)
 {
     TASKDIALOGCONFIG tc;
-    char *body = fmt("バージョン %s\n\n作者：%s\n<a href=\"%s\">%s</a>",
+    char *body = fmt(tc_str(TS_ABOUT_WIN),
                      TC_APP_VERSION, TC_APP_AUTHOR, TC_APP_URL, TC_APP_URL);
-    char *title = fmt("%s について", TC_APP_NAME);
+    char *title = fmt(tc_str(TS_MENU_ABOUT), TC_APP_NAME);
     wchar_t *wbody = tw_u2w(body), *wtitle = tw_u2w(title), *wname = tw_u2w(TC_APP_NAME);
 
     memset(&tc, 0, sizeof(tc));
@@ -1696,6 +1727,37 @@ static void append(HMENU m, UINT flags, UINT_PTR id, const char *text)
     free(w);
 }
 
+/* 表示言語のメニューに今の設定の印を付ける（CheckMenuItem は下の階層のメニューも探す） */
+static void update_language_menu(void)
+{
+    CheckMenuItem(app.menu, IDM_LANG_AUTO, strcmp(app.lang_setting, "auto") == 0 ? MF_CHECKED : MF_UNCHECKED);
+    CheckMenuItem(app.menu, IDM_LANG_JA, strcmp(app.lang_setting, "ja") == 0 ? MF_CHECKED : MF_UNCHECKED);
+    CheckMenuItem(app.menu, IDM_LANG_EN, strcmp(app.lang_setting, "en") == 0 ? MF_CHECKED : MF_UNCHECKED);
+}
+
+/* 表示言語を保存する。画面を作り直すのは大がかりなので、次回の起動から切り替える */
+static void choose_language(const char *code)
+{
+    tc_lang shown = (strcmp(code, "auto") == 0) ? tc_lang_get() : tc_lang_from_code(code);
+    wchar_t *msg, *title;
+
+    if (strcmp(app.lang_setting, code) == 0) {
+        return;
+    }
+    strncpy(app.lang_setting, code, sizeof(app.lang_setting) - 1);
+    app.lang_setting[sizeof(app.lang_setting) - 1] = '\0';
+    if (app.history != NULL) {
+        tc_history_set_setting(app.history, "language", code);
+    }
+    update_language_menu();
+    /* 知らせは選んだ言語で出す（読める言語で確かめられるように） */
+    msg = tw_u2w(tc_str_in(shown, TS_LANG_RESTART));
+    title = tw_u2w(TC_APP_NAME);
+    MessageBoxW(app.win, msg, title, MB_OK | MB_ICONINFORMATION);
+    free(msg);
+    free(title);
+}
+
 static void build_menu(void)
 {
     static ACCEL acc[] = {
@@ -1708,28 +1770,38 @@ static void build_menu(void)
     HMENU practice = CreatePopupMenu();
     HMENU help = CreatePopupMenu();
 
-    append(file, MF_STRING, IDM_EXIT, "終了(&X)\tAlt+F4");
-    append(practice, MF_STRING, IDM_HISTORY, "履歴を表示(&H)\tCtrl+Y");
-    append(practice, MF_STRING, IDM_WEAK, "苦手分析を表示(&W)\tCtrl+J");
+    append(file, MF_STRING, IDM_EXIT, tc_str(TS_WMENU_EXIT));
+    append(practice, MF_STRING, IDM_HISTORY, tc_str(TS_WMENU_HISTORY));
+    append(practice, MF_STRING, IDM_WEAK, tc_str(TS_WMENU_WEAK));
     append(practice, MF_SEPARATOR, 0, "");
-    append(practice, MF_STRING, IDM_KEYBOARD, "キーボードを表示(&K)\tCtrl+K");
-    append(practice, MF_STRING, IDM_JIS, "JIS 配列(&J)");
-    append(practice, MF_STRING, IDM_US, "US 配列(&U)");
+    append(practice, MF_STRING, IDM_KEYBOARD, tc_str(TS_WMENU_KEYBOARD));
+    append(practice, MF_STRING, IDM_JIS, tc_str(TS_WMENU_JIS));
+    append(practice, MF_STRING, IDM_US, tc_str(TS_WMENU_US));
     append(practice, MF_SEPARATOR, 0, "");
-    append(practice, MF_STRING, IDM_ADD, "問題を追加(&A)...\tCtrl+N");
-    append(practice, MF_STRING, IDM_FOLDER, "自分の問題フォルダを開く(&O)");
+    append(practice, MF_STRING, IDM_ADD, tc_str(TS_WMENU_ADD));
+    append(practice, MF_STRING, IDM_FOLDER, tc_str(TS_WMENU_FOLDER));
+    append(practice, MF_SEPARATOR, 0, "");
+    {
+        /* 表示言語（言語名は常にその言語で書く） */
+        HMENU lang = CreatePopupMenu();
+        append(lang, MF_STRING, IDM_LANG_AUTO, tc_str(TS_LANG_AUTO));
+        append(lang, MF_STRING, IDM_LANG_JA, tc_str(TS_LANG_JA));
+        append(lang, MF_STRING, IDM_LANG_EN, tc_str(TS_LANG_EN));
+        append(practice, MF_POPUP, (UINT_PTR)lang, tc_str(TS_WMENU_LANGUAGE));
+    }
 
     app.menu = CreateMenu();
-    append(app.menu, MF_POPUP, (UINT_PTR)file, "ファイル(&F)");
-    append(app.menu, MF_POPUP, (UINT_PTR)practice, "練習(&P)");
+    append(app.menu, MF_POPUP, (UINT_PTR)file, tc_str(TS_WMENU_FILE));
+    append(app.menu, MF_POPUP, (UINT_PTR)practice, tc_str(TS_WMENU_PRACTICE));
     {
-        char *t = fmt("%s について(&A)", TC_APP_NAME);
+        char *t = fmt(tc_str(TS_WMENU_ABOUT), TC_APP_NAME);
         append(help, MF_STRING, IDM_ABOUT, t);
         free(t);
     }
-    append(app.menu, MF_POPUP, (UINT_PTR)help, "ヘルプ(&H)");
+    append(app.menu, MF_POPUP, (UINT_PTR)help, tc_str(TS_WMENU_HELP));
     app.practice_menu = practice;
     app.accel = CreateAcceleratorTableW(acc, (int)(sizeof(acc) / sizeof(acc[0])));
+    update_language_menu();
 }
 
 /* ---- ウィンドウ ---- */
@@ -1757,12 +1829,12 @@ static void add_items(HWND combo, const char *const *items, int n)
 
 static void build_window(void)
 {
-    static const char *const practices[] = { "自由練習", "1分間測定", "苦手克服" };
-    static const char *const judges[] = { "誤入力で止める", "誤入力も残す" };
+    const char *const practices[] = { tc_str(TS_PRACTICE_FREE), tc_str(TS_PRACTICE_ONE_MINUTE), tc_str(TS_PRACTICE_WEAK) };
+    const char *const judges[] = { tc_str(TS_JUDGE_STRICT), tc_str(TS_JUDGE_FREE) };
     tw_input_cb cb;
     int i;
 
-    app.genre_label = make(L"STATIC", "ジャンル", SS_LEFT, 0);
+    app.genre_label = make(L"STATIC", tc_str(TS_LABEL_GENRE), SS_LEFT, 0);
     app.genre_combo = make(WC_COMBOBOXW, "", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, ID_GENRE);
     for (i = 0; i < app.genre_count; i++) {
         wchar_t *w = tw_u2w(app.genres[i].name);
@@ -1770,19 +1842,19 @@ static void build_window(void)
         free(w);
     }
     if (app.genre_count == 0) {
-        wchar_t *w = tw_u2w("（問題がありません）");
+        wchar_t *w = tw_u2w(tc_str(TS_NO_PROBLEMS));
         SendMessageW(app.genre_combo, CB_ADDSTRING, 0, (LPARAM)w);
         free(w);
     }
     SendMessageW(app.genre_combo, CB_SETCURSEL, 0, 0);
-    app.practice_label = make(L"STATIC", "方式", SS_LEFT, 0);
+    app.practice_label = make(L"STATIC", tc_str(TS_LABEL_PRACTICE), SS_LEFT, 0);
     app.practice_combo = make(WC_COMBOBOXW, "", CBS_DROPDOWNLIST | WS_TABSTOP, ID_PRACTICE);
     add_items(app.practice_combo, practices, 3);
-    app.judge_label = make(L"STATIC", "判定", SS_LEFT, 0);
+    app.judge_label = make(L"STATIC", tc_str(TS_LABEL_JUDGE), SS_LEFT, 0);
     app.judge_combo = make(WC_COMBOBOXW, "", CBS_DROPDOWNLIST | WS_TABSTOP, ID_JUDGE);
     add_items(app.judge_combo, judges, 2);
-    app.start_btn = make(L"BUTTON", "開始", BS_PUSHBUTTON | WS_TABSTOP, ID_START);
-    app.stop_btn = make(L"BUTTON", "終了", BS_PUSHBUTTON | WS_TABSTOP, ID_STOP);
+    app.start_btn = make(L"BUTTON", tc_str(TS_START), BS_PUSHBUTTON | WS_TABSTOP, ID_START);
+    app.stop_btn = make(L"BUTTON", tc_str(TS_STOP), BS_PUSHBUTTON | WS_TABSTOP, ID_STOP);
 
     app.problem_panel = CreateWindowExW(0, TW_PANEL_CLASS, L"", WS_CHILD | WS_VISIBLE, 0, 0, 10, 10,
                                         app.win, NULL, app.inst, NULL);
@@ -1797,9 +1869,9 @@ static void build_window(void)
                                         app.win, NULL, app.inst, NULL);
     tw_keyboard_set(app.keyboard_view, app.kb);
     app.result_label = make(L"STATIC", "", SS_LEFT | SS_NOPREFIX, 0);
-    app.review_btn = make(L"BUTTON", "今回のおさらい…", BS_PUSHBUTTON, ID_REVIEW);
-    app.history_btn = make(L"BUTTON", "履歴…", BS_PUSHBUTTON, ID_HISTORY);
-    app.weak_btn = make(L"BUTTON", "苦手分析…", BS_PUSHBUTTON, ID_WEAK);
+    app.review_btn = make(L"BUTTON", tc_str(TS_REVIEW_BUTTON), BS_PUSHBUTTON, ID_REVIEW);
+    app.history_btn = make(L"BUTTON", tc_str(TS_HISTORY_BUTTON), BS_PUSHBUTTON, ID_HISTORY);
+    app.weak_btn = make(L"BUTTON", tc_str(TS_WEAK_BUTTON), BS_PUSHBUTTON, ID_WEAK);
     EnableWindow(app.review_btn, FALSE);
 
     cb.commit = on_commit;
@@ -1811,9 +1883,9 @@ static void build_window(void)
     set_running(0);
 
     if (app.genre_count == 0) {
-        show_message_problem("問題TXTが見つかりません。zip ファイルは「すべて展開」してから KeyStep.exe を開いてください（同じ場所に problems フォルダが必要です）。");
+        show_message_problem(tc_str(TS_NO_PROBLEM_FILES_WIN));
     } else {
-        show_message_problem("ジャンルと方式を選んで「開始」を押してください。");
+        show_message_problem(tc_str(TS_PROMPT_START));
     }
     if (app.history_error != NULL) {
         tw_set_text(app.result_label, app.history_error);
@@ -1847,6 +1919,15 @@ static LRESULT CALLBACK main_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
             return 0;
         case IDM_US:
             set_layout(TC_KB_US);
+            return 0;
+        case IDM_LANG_AUTO:
+            choose_language("auto");
+            return 0;
+        case IDM_LANG_JA:
+            choose_language("ja");
+            return 0;
+        case IDM_LANG_EN:
+            choose_language("en");
             return 0;
         case ID_REVIEW:
             show_review();
@@ -1927,8 +2008,13 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
     wchar_t *title;
 
     (void)prev;
-    (void)cmd;
     app.inst = inst;
+    /* 動作確認用: --lang=ja / --lang=en で表示言語を決める（保存した設定より優先） */
+    if (cmd != NULL && wcsstr(cmd, L"--lang=en") != NULL) {
+        strcpy(app.lang_arg, "en");
+    } else if (cmd != NULL && wcsstr(cmd, L"--lang=ja") != NULL) {
+        strcpy(app.lang_arg, "ja");
+    }
     srand((unsigned)time(NULL) ^ (unsigned)GetTickCount());
 
     icc.dwSize = sizeof(icc);
@@ -1960,9 +2046,9 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show)
             free(dir);
         }
     }
-    make_fonts();
     open_history();
-    load_settings();
+    load_settings();   /* 表示言語が決まるので、書体・メニュー・画面より先に */
+    make_fonts();
     find_genres();
     build_menu();
 

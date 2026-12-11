@@ -1,0 +1,300 @@
+pwd	Shows where you are now (the current directory). Example: /home/yamada
+whoami	Shows the name of the user you are logged in as. Example: yamada
+cd /home/yamada/projects	Moves to the /home/yamada/projects folder (absolute path: a location that starts from /)
+cd ~/projects/shop-app	Moves to shop-app under your home folder (~ means your own folder, such as /home/yamada)
+cd ..	Moves up one folder (.. means the parent folder)
+cd ../..	Moves up two folders
+cd -	Goes back to the folder you were in just before (handy for switching between two folders)
+cd ~	Goes back to your home folder (plain cd does the same)
+ls	Lists the names of the files and folders in the current folder
+ls -l	Lists in detail (-l: also shows permissions, owner, size and modification time)
+ls -la ~/projects	Shows the contents of ~/projects in detail (-a: also shows hidden files that start with .)
+ls -lh /var/log	Shows the contents of /var/log (-h: sizes in readable units such as 4.2K and 15M)
+ls -lt ~/Downloads	Lists the Downloads folder with the newest files first (-t: sort by time)
+ls -ltr /var/log/nginx	Lists the oldest first (-r: reverse order). The latest log ends up at the bottom, which is easy to read
+ls -lS ~/Videos	Lists the largest files first (-S: sort by size). Useful for finding files that take up space
+ls -d */	Shows only the folders in the current folder (*/ matches folders only)
+ls *.csv	Shows only the files whose names end in .csv (* matches any text)
+tree -L 2 ~/projects/shop-app	Shows the folder structure as a tree (-L 2: down to two levels)
+mkdir reports	Creates a folder named reports
+mkdir -p ~/projects/shop-app/src/components	Creates the folders along the way too (-p: makes missing parent folders)
+mkdir -p backup/2026/12	Creates backup/2026/12 in one go (no error if it already exists)
+touch memo.txt	Creates an empty file memo.txt (if it exists, only its modification time is set to now)
+cp report.pdf report_backup.pdf	Copies report.pdf to make report_backup.pdf
+cp sales_2026.csv /home/tanaka/shared/	Copies the file into tanaka's shared folder
+cp -r ~/projects/shop-app ~/backup/	Copies a folder together with everything in it (-r: recursively)
+cp -p config.yml config.yml.bak	Copies while keeping the modification time and permissions (-p: preserve attributes)
+cp -i *.jpg ~/Pictures/	Copies all jpg files and asks before overwriting a file with the same name (-i: interactive)
+mv draft.txt final.txt	Renames draft.txt to final.txt (mv is used both to move and to rename)
+mv ~/Downloads/invoice.pdf ~/Documents/	Moves a downloaded file into the Documents folder
+mv -n *.log old_logs/	Moves all log files (-n: does not overwrite a file with the same name)
+rm memo.txt	Deletes memo.txt (it does not go to the Trash and cannot be undone, so be careful)
+rm -i *.tmp	Deletes .tmp files, asking about each one (-i: interactive)
+rm -r old_project	Deletes a folder and everything in it (-r: recursively)
+rm -rf node_modules	Deletes node_modules and its contents without asking (-f: force). Double-check what you are deleting
+ln -s /var/www/shop-app current	Creates a shortcut named current that points to /var/www/shop-app (-s: symbolic link)
+cat memo.txt	Shows the whole contents of memo.txt
+cat header.csv data.csv > merged.csv	Joins two files and saves them as merged.csv (> writes to a file)
+cat -n app.py	Shows the file with line numbers (-n: number lines)
+less /var/log/syslog	Shows a long file one screen at a time (Space for next, / to search, q to quit)
+head -n 20 access.log	Shows only the first 20 lines of the file (-n: number of lines)
+head -n 1 sales_2026.csv	Shows only the first line (the header) of the CSV to check the column names
+tail -n 50 error.log	Shows the last 50 lines of the file (used to see the latest errors)
+tail -f /var/log/nginx/access.log	Keeps showing new lines as they are added to the log (-f: follow. Press Ctrl+C to stop)
+tail -f app.log | grep ERROR	Follows the log and shows only lines containing ERROR (| passes the output to the next command)
+wc -l sales_2026.csv	Counts the lines in the file (-l: lines). Used to check how many records a CSV has
+file photo.heic	Finds out the file type from its contents rather than its extension
+stat report.pdf	Shows detailed file information such as size, permissions, and creation and modification times
+diff config.yml config.yml.bak	Shows the lines that differ between two files
+diff -u old.py new.py	Shows differences with the surrounding lines for easy reading (-u: unified format, the same as Git diffs)
+diff -r site_v1 site_v2	Compares the contents of two folders at once (-r: recursively)
+grep "ERROR" app.log	Finds and shows the lines in app.log that contain ERROR
+grep -i "timeout" app.log	Searches without caring about upper or lower case (-i: finds Timeout and TIMEOUT too)
+grep -n "def " app.py	Also shows the line numbers of matches (-n). Used to find where functions are defined
+grep -c "404" access.log	Shows only the number of lines that contain 404 (-c: count)
+grep -v "DEBUG" app.log	Shows only the lines that do not contain DEBUG (-v: non-matching lines)
+grep -r "API_KEY" ~/projects/shop-app	Searches every file in the folder for API_KEY (-r: recursively)
+grep -rn "TODO" src/	Lists the TODOs in the src folder with file names and line numbers
+grep -rl "yamada@example.com" .	Shows only the names of files that contain that email address (-l)
+grep -w "id" schema.sql	Finds lines where id appears as a whole word (-w: excludes user_id and the like)
+grep -E "ERROR|WARN" app.log	Finds lines that contain ERROR or WARN (-E: extended regular expressions. | means "or")
+grep -A 3 "Traceback" app.log	Shows each match and the 3 lines after it (-A: After). Used to see error details
+grep -B 2 "Exception" app.log	Shows each match and the 2 lines before it (-B: Before)
+find . -name "*.log"	Finds files whose names end in .log, in and below the current folder
+find ~/Documents -iname "*invoice*"	Finds files with invoice in their names, ignoring upper and lower case (-iname)
+find . -type d -name "node_modules"	Finds only folders named node_modules (-type d: directories)
+find /var/log -type f -mtime -1	Finds files modified within the last day (-mtime -1: within 1 day)
+find ~/Downloads -type f -mtime +30	Finds files last modified more than 30 days ago (used to clean up old files)
+find . -type f -size +100M	Finds files larger than 100 MB (-size +100M)
+find . -name "*.tmp" -delete	Finds .tmp files and deletes them (-delete). It is wise to check first without -delete
+find . -name "*.sh" -exec chmod +x {} \;	Makes every .sh file found executable ({} is replaced by each file name)
+find /home/yamada -user tanaka	Finds files owned by tanaka inside yamada's home folder
+find . -empty	Finds empty files and empty folders
+which python3	Shows where the python3 command actually lives
+sort names.txt	Shows the lines of the file sorted in alphabetical order
+sort -n scores.txt	Sorts by numeric value, smallest first (-n: 10 comes after 9)
+sort -rn scores.txt	Sorts by numeric value, largest first (-r: reverse order)
+sort -t, -k3 -n sales_2026.csv	Sorts by the third comma-separated column as numbers (-t: separator, -k: column)
+sort -u emails.txt	Sorts and merges duplicate lines into one (-u: unique)
+uniq -c visitors.txt	Merges repeated adjacent lines and shows how many times each appears (-c: count). Needs sort first
+sort access_ip.txt | uniq -c | sort -rn | head	Counts identical lines and shows the top 10 (such as the IP addresses with the most requests)
+cut -d, -f1,3 sales_2026.csv	Extracts only the 1st and 3rd comma-separated columns (-d: separator, -f: column numbers)
+cut -d: -f1 /etc/passwd	Extracts only the user names (the first column) from /etc/passwd
+awk '{print $1}' access.log	Shows only the first space-separated column (in an access log, the IP address)
+awk -F, '{print $2, $4}' sales_2026.csv	Shows the 2nd and 4th comma-separated columns (-F: separator)
+awk -F, '{sum += $3} END {print sum}' sales_2026.csv	Adds up the third column (END prints the result at the end)
+awk -F, '$3 > 10000' sales_2026.csv	Shows only the rows whose third column is greater than 10000
+awk 'NR > 1' sales_2026.csv	Shows the file without the first line (the header) (NR is the line number)
+sed 's/tanaka/yamada/' members.txt	Replaces the first tanaka on each line with yamada and shows the result (the file is not changed)
+sed 's/http:/https:/g' links.txt	Replaces every http: with https: and shows the result (g: all matches on a line)
+sed -i 's/DEBUG=true/DEBUG=false/' .env	Edits the file in place (-i). On macOS, write sed -i ''
+sed -n '10,20p' app.log	Shows only lines 10 to 20 (-n with p prints only the given lines)
+sed '/^#/d' config.ini	Shows the file without lines starting with # (comments) (d: delete)
+sed '/^$/d' notes.txt	Shows the file without empty lines (^$ is a line with nothing on it)
+tr 'a-z' 'A-Z' < name.txt	Converts lowercase to uppercase and shows the result (< uses the file as input)
+tr -d '\r' < windows.txt > unix.txt	Removes Windows line endings (CR) and saves the result
+echo $PATH | tr ':' '\n'	Shows PATH, the list of places searched for commands, one per line
+column -t -s, sales_2026.csv	Shows a CSV as a table with aligned columns (-s: separator)
+iconv -f SHIFT_JIS -t UTF-8 sjis.csv > utf8.csv	Converts a Shift_JIS file to UTF-8 and saves it (-f: from, -t: to)
+nkf -w --overwrite old_memo.txt	Converts the file's encoding to UTF-8 and overwrites it (-w: UTF-8)
+jq . response.json	Shows JSON indented and easy to read (. means the whole document)
+jq '.users[].name' users.json	Extracts only name from each element of the users array
+jq '.items | length' cart.json	Shows the number of items in the items array
+echo "Hello, yamada"	Prints a string on the screen
+echo "yamada" > members.txt	Writes to members.txt (> overwrites the file)
+echo "tanaka" >> members.txt	Appends to the end of members.txt (>> appends instead of overwriting)
+echo $HOME	Shows the location of your home folder (the HOME environment variable)
+printf "%s,%d\n" yamada 30	Prints with a format (%s: string, %d: integer, \n: newline)
+date	Shows the current date and time
+date +%Y-%m-%d	Shows the date like 2026-12-07 (the format goes after +)
+date "+%Y%m%d_%H%M"	Shows it like 20261207_1530. Used to put the date and time in file names
+cp report.xlsx "report_$(date +%Y%m%d).xlsx"	Makes a copy named with today's date (the result of the command inside $( ) is inserted)
+history | grep ssh	Finds commands containing ssh among those you ran before
+!!	Runs the previous command again (sudo !! reruns it as an administrator)
+clear	Clears the screen (Ctrl+L does the same)
+alias ll='ls -la'	Makes ll run ls -la (it disappears when you close the terminal)
+source ~/.zshrc	Reloads the .zshrc settings file so changes take effect right away
+export EDITOR=vim	Sets the EDITOR environment variable (valid in this terminal and in programs started from it)
+export PATH="$HOME/bin:$PATH"	Adds your own bin folder to the front of the places searched for commands
+env | grep LANG	Shows the environment variables that contain LANG (to check language settings)
+chmod 644 index.html	Lets you read and write, and others only read (6 = read 4 + write 2, 4 = read)
+chmod 755 deploy.sh	Lets you read, write and run, and others read and run (7 = 4 + 2 + 1)
+chmod +x backup.sh	Makes backup.sh executable (you can then run it with ./backup.sh)
+chmod 600 ~/.ssh/id_ed25519	Lets only you read and write your private key (SSH requires this)
+chmod -R 750 /srv/shop-app	Changes the permissions of everything in the folder at once (-R: recursively)
+chmod u+w,g-w report.txt	Gives the owner (u) write permission and removes it from the group (g)
+chown tanaka report.pdf	Changes the owner of report.pdf to tanaka (usually needs sudo)
+sudo chown yamada:staff /srv/data	Changes the owner to yamada and the group to staff
+sudo chown -R www-data:www-data /var/www/shop-app	Changes the owner of a whole folder to the web server's user
+sudo command	Runs a command with administrator (root) privileges (asks for your password)
+sudo -u tanaka ls /home/tanaka	Runs a command as the user tanaka (-u: user)
+su - tanaka	Switches to the user tanaka (with -, also loads that user's environment settings)
+id yamada	Shows yamada's user ID and the groups yamada belongs to
+groups tanaka	Shows the groups tanaka belongs to
+sudo useradd -m -s /bin/bash suzuki	Creates the user suzuki (-m: create a home folder, -s: the shell to use)
+sudo passwd suzuki	Sets the password for suzuki
+sudo usermod -aG docker yamada	Adds yamada to the docker group (without -a, yamada is removed from other groups)
+tar -czf backup_2026.tar.gz ~/Documents	Compresses the Documents folder into one file (c: create, z: gzip, f: file name)
+tar -xzf backup_2026.tar.gz	Extracts a tar.gz (x: extract)
+tar -xzf site.tar.gz -C /var/www	Extracts into /var/www (-C: destination)
+tar -tzf backup_2026.tar.gz	Lists the contents without extracting (t: list)
+tar -cjf logs.tar.bz2 /var/log/nginx	Compresses and bundles with bzip2 (j: bzip2. Smaller than gzip but slower)
+zip -r photos.zip ~/Pictures/trip	Compresses a folder into a zip (-r: include subfolders)
+zip -e secret.zip contract.pdf	Creates a password-protected zip (-e: encrypt)
+unzip photos.zip	Extracts a zip into the current folder
+unzip photos.zip -d ~/Pictures/trip	Extracts into the given folder (-d)
+unzip -l photos.zip	Lists the contents without extracting (-l)
+gzip access.log	Compresses a file with gzip (it becomes access.log.gz and the original is removed)
+gunzip access.log.gz	Restores a gzip-compressed file
+zcat access.log.gz | grep 500	Reads the compressed file as is and finds lines containing 500
+ps aux	Shows every running process (program) with its user, CPU and memory use
+ps aux | grep python	Finds processes containing python among those running
+pgrep -l node	Shows the process numbers (PIDs) and names of processes containing node
+top	Shows the processes using the most CPU and memory in real time (q to quit)
+kill 12345	Asks process 12345 to exit (a normal shutdown)
+kill -9 12345	Forces an unresponsive process to stop (-9: KILL. Unsaved work is lost)
+pkill -f "python app.py"	Stops processes whose command line matches the text (-f: match the arguments too)
+killall Safari	Stops every process named Safari (macOS)
+python3 server.py &	Runs a program in the background so you can type the next command right away (& means background)
+jobs	Lists the jobs running in the background in this terminal
+fg %1	Brings background job number 1 back to the foreground
+nohup python3 batch.py > batch.log 2>&1 &	Runs in the background so it keeps going after you log out, and saves the output to a log
+time python3 analyze.py	Measures how long a command takes to run
+watch -n 5 df -h	Runs df -h every 5 seconds and keeps updating the display (-n: interval in seconds)
+df -h	Shows disk usage and free space in readable units
+du -sh ~/Downloads	Shows the total size of the Downloads folder (-s: total only, -h: readable units)
+du -sh * | sort -h	Lists the items in the current folder from smallest to largest (to find what is big)
+du -h --max-depth=1 /var	Shows the size of each folder directly under /var (Linux. On macOS use -d 1)
+free -h	Shows memory usage and free memory (Linux)
+uptime	Shows how long the computer has been running and the load average
+uname -a	Shows system information such as the OS type and kernel version
+hostname	Shows this computer's name
+sw_vers	Shows the macOS version (macOS)
+cat /etc/os-release	Shows the name and version of the Linux distribution
+lsof -i :3000	Shows the process using port 3000 (to find the cause of "port already in use" errors)
+crontab -e	Edits the list of commands that run on a schedule
+crontab -l	Lists the scheduled commands
+0 3 * * * /home/yamada/bin/backup.sh	crontab format: runs backup.sh every day at 3:00 (minute hour day month weekday)
+systemctl status nginx	Shows whether the nginx service is running (Linux)
+sudo systemctl restart nginx	Restarts the nginx service (for example after changing its settings)
+sudo systemctl enable nginx	Makes nginx start automatically when the computer starts
+journalctl -u nginx --since today	Shows today's logs for the nginx service (-u: service name)
+ping -c 4 google.com	Checks 4 times whether you can reach the other host (-c: count. Also shows response times)
+curl https://example.com	Fetches a web page and shows its contents (HTML)
+curl -I https://example.com	Shows only the headers without the body (-I). Used to check the status code
+curl -o setup.sh https://example.com/setup.sh	Downloads a file and saves it as setup.sh (-o)
+curl -L -O https://example.com/files/data.zip	Follows redirects and saves the file under its original name (-L: follow redirects, -O)
+curl -X POST -H "Content-Type: application/json" -d '{"name":"yamada"}' https://api.example.com/users	Registers data with an API by sending JSON (-X: method, -H: header, -d: data to send)
+curl -s https://api.example.com/users/1 | jq .	Fetches the API result quietly (-s: no progress output) and shows the JSON formatted
+wget https://example.com/files/manual.pdf	Downloads a file (common on Linux)
+ip addr	Shows this computer's network settings and IP addresses (Linux)
+ifconfig en0	Shows the IP address and other details of en0 (Wi-Fi on most Macs) (macOS)
+nslookup example.com	Looks up the IP address for a domain name
+dig example.com +short	Shows only the IP address for a domain name, briefly
+traceroute example.com	Shows the route (the devices in between) taken to reach the other host
+netstat -an | grep LISTEN	Lists the ports waiting for connections
+nc -zv 192.168.1.20 22	Checks whether port 22 on 192.168.1.20 can be reached (-z: check without sending, -v: verbose)
+ssh yamada@192.168.1.20	Logs in to the server at 192.168.1.20 as yamada
+ssh -p 2222 tanaka@server.example.com	Connects on a port other than 22 (2222) (-p: port number)
+ssh -i ~/.ssh/id_ed25519 yamada@server.example.com	Connects using the given key file (-i)
+ssh yamada@server.example.com "df -h"	Runs df -h once on the server and shows the result, without logging in
+ssh -L 8080:localhost:80 yamada@server.example.com	Forwards connections to local port 8080 to port 80 on the server (-L: port forwarding)
+ssh-keygen -t ed25519 -C "yamada@example.com"	Creates a new SSH key (-t: type, -C: a comment to tell it apart)
+ssh-copy-id yamada@server.example.com	Registers your public key on the server so you can log in without a password
+cat ~/.ssh/id_ed25519.pub	Shows your public key (copy it when registering it with GitHub and similar services)
+scp report.pdf yamada@server.example.com:/home/yamada/docs/	Sends a local file to the server (scp source destination)
+scp tanaka@server.example.com:/var/log/app.log .	Fetches a file from the server into the current local folder (. is the current folder)
+scp -r site/ yamada@server.example.com:/var/www/	Sends a whole folder to the server (-r: recursively)
+rsync -av ~/projects/ /Volumes/Backup/projects/	Syncs a folder to an external disk (-a: keep attributes, -v: show details)
+rsync -av --delete src/ yamada@server.example.com:/var/www/site/	Syncs to the server, and deletes files there that you deleted locally (--delete)
+rsync -avn src/ backup/	Checks what would be copied without actually copying (-n: dry run)
+git init	Starts Git version control in the current folder (a .git folder is created)
+git clone https://github.com/yamada/shop-app.git	Copies a whole GitHub repository to your computer
+git status	Shows the status of changed files and files not yet recorded
+git add index.html	Includes the changes to index.html in the next record (commit)
+git add .	Includes every change in and below the current folder in the next commit
+git commit -m "Fix login error"	Records the changes with a description (-m: message)
+git commit --amend -m "Fix login error for tanaka"	Rewrites the message of the last commit (only do this before pushing)
+git log --oneline	Shows the commit history briefly, one line each
+git log --oneline --graph --all	Shows the history of all branches with a branch diagram
+git log -p app.py	Shows the change history of app.py with the changes themselves (-p: patch)
+git diff	Shows the changes that have not been added yet
+git diff --staged	Shows the changes already added that will go into the next commit
+git branch	Lists the branches and shows the one you are on
+git switch -c feature/login	Creates a new branch feature/login and switches to it (-c: create)
+git switch main	Switches to the main branch
+git merge feature/login	Merges the changes from feature/login into the current branch
+git branch -d feature/login	Deletes the feature/login branch once it has been merged
+git pull	Fetches the latest from a remote repository such as GitHub and merges it
+git push origin feature/login	Pushes the feature/login branch to origin (GitHub or similar)
+git push -u origin main	Pushes main and lets plain git push work from now on (-u: remember the destination)
+git fetch origin	Fetches the latest from the remote repository without merging yet (check, then merge)
+git remote -v	Shows the locations of the registered remote repositories (such as origin)
+git stash	Sets your work-in-progress changes aside temporarily for a clean state
+git stash pop	Brings back the changes you set aside
+git restore app.py	Discards the changes to app.py that are not added yet, back to the last commit
+git restore --staged app.py	Undoes the add (the changes themselves remain)
+git reset --soft HEAD~1	Undoes the last commit (the changes stay added)
+git revert a1b2c3d	Makes a new commit that cancels out the given commit (a safe way to undo shared history)
+git tag v1.0.0	Puts a marker (tag) named v1.0.0 on the current commit
+git blame app.py	Shows who last changed each line and in which commit
+git config --global user.name "Taro Yamada"	Sets the name recorded in commits (--global: for the whole computer)
+git config --global user.email "yamada@example.com"	Sets the email address recorded in commits
+git log --author="tanaka" --since="2 weeks ago"	Shows tanaka's commits from the last two weeks
+brew install wget	Installs wget with Homebrew (macOS)
+brew update && brew upgrade	Updates Homebrew's list and upgrades everything installed (&& runs the next command if the first succeeds)
+brew list	Lists what you installed with Homebrew
+sudo apt update	Updates the package list (Debian and Ubuntu. Do this before installing)
+sudo apt install -y nginx	Installs nginx (-y: automatically answers yes to prompts)
+sudo apt upgrade	Upgrades all installed packages
+apt search imagemagick	Searches names and descriptions for packages you can install
+sudo apt remove nginx	Uninstalls nginx (its settings files remain)
+pip install requests	Installs the Python library requests
+pip install -r requirements.txt	Installs all the libraries listed in requirements.txt (-r)
+pip freeze > requirements.txt	Writes the installed libraries and their versions to requirements.txt
+python3 -m venv .venv	Creates a Python environment just for this project (a virtual environment) in the .venv folder
+source .venv/bin/activate	Activates the virtual environment (run deactivate when you are done)
+npm install	Installs all the libraries listed in package.json
+npm install axios	Adds the library axios to this project
+npm install -D eslint	Adds eslint as a library used only during development (-D)
+npm run dev	Runs dev from the scripts in package.json (such as starting a development server)
+npx create-react-app my-app	Runs a tool without installing it and creates a React starter project
+docker ps	Lists running containers (add -a to include stopped ones)
+docker images	Lists the images on this computer
+docker run -d -p 8080:80 --name web nginx	Starts nginx in the background and connects local port 8080 to port 80 inside (-d: background, -p: port)
+docker exec -it web bash	Starts bash inside the running container web so you can work in it (-it: interactive)
+docker logs -f web	Keeps showing the logs of the container web (-f: follow)
+docker stop web	Stops the container web
+docker compose up -d	Starts all the containers defined in compose.yml in the background
+docker compose down	Stops and cleans up the containers started together
+open .	Opens the current folder in the Finder (macOS)
+open -a "Visual Studio Code" app.py	Opens a file with the given app (-a: app name) (macOS)
+pbcopy < ~/.ssh/id_ed25519.pub	Copies your public key to the clipboard (macOS)
+pbpaste > clip.txt	Saves the clipboard contents to a file (macOS)
+caffeinate -t 3600	Keeps the Mac from sleeping for an hour (-t: seconds) (macOS)
+mdfind "kind:pdf invoice"	Uses the Spotlight index to find PDFs containing invoice (macOS)
+defaults write com.apple.finder AppleShowAllFiles -bool true	Makes the Finder show hidden files (run killall Finder to apply) (macOS)
+code .	Opens the current folder in VS Code (the code command must be installed)
+vim ~/.zshrc	Opens a settings file in vim (i to type, then Esc and :wq to save and quit)
+nano /etc/hosts	Opens the hosts file in nano (Ctrl+O to save, Ctrl+X to quit)
+sudo vim /etc/nginx/nginx.conf	Edits a settings file that needs administrator rights in vim
+man rsync	Shows the manual for rsync (q to quit, / to search)
+grep --help	Lists grep's options with short descriptions
+for f in *.jpg; do mv "$f" "trip_$f"; done	Adds trip_ to the start of every jpg's name (for handles them one by one)
+for user in yamada tanaka suzuki; do echo "Hello, $user"; done	Puts in three names in turn and prints a greeting for each
+for i in {1..5}; do echo "No.$i"; done	Prints the numbers from 1 to 5 in order ({1..5} is 1 2 3 4 5)
+if [ -f config.yml ]; then echo "found"; fi	Prints found if the file config.yml exists (-f: whether the file exists)
+[ -d backup ] || mkdir backup	Creates the backup folder if it does not exist (|| runs the next command if the first fails)
+mkdir logs && cd logs	Creates the logs folder and, if that works, moves into it (&& runs the next command if the first succeeds)
+command -v node > /dev/null && echo "installed"	Prints installed if node is installed (/dev/null is where unwanted output goes)
+python3 batch.py > result.txt 2>&1	Saves both normal output and errors to result.txt (2>&1: merge errors into normal output)
+python3 batch.py 2> error.log	Saves only the error output to error.log (2> is the error output)
+make 2>&1 | tee build.log	Shows the build output on screen while also saving it to build.log (tee: both)
+xargs -n 1 echo < names.txt	Passes the words in the file to echo one at a time (xargs turns input into command arguments)
+find . -name "*.log" | xargs rm	Passes the .log files found to rm with xargs and deletes them all
+shasum -a 256 installer.dmg	Calculates the file's SHA-256 value. If it matches the publisher's value, the file is intact (macOS)
+sha256sum ubuntu-24.04.iso	Calculates the file's SHA-256 value (Linux)
+base64 logo.png > logo.txt	Converts an image or other file into text-only form (Base64) and saves it
+openssl rand -hex 16	Creates a random 32-digit hexadecimal number (material for passwords and keys)
+history	Shows the history of commands you have run, with numbers
+exit	Exits the terminal (or the SSH connection)

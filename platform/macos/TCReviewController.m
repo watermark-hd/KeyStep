@@ -35,7 +35,7 @@
     table = [[[NSTableView alloc] initWithFrame:NSMakeRect(0, 0, 704, 480)] autorelease];
 
     c = [[[NSTableColumn alloc] initWithIdentifier:@"text"] autorelease];
-    [[c headerCell] setStringValue:TCS("問題文")];
+    [[c headerCell] setStringValue:TCL(TS_COL_PROBLEM)];
     [c setWidth:300];
     [c setEditable:NO];
     [[c dataCell] setFont:[NSFont fontWithName:@"Monaco" size:12] != nil
@@ -43,7 +43,7 @@
     [table addTableColumn:c];
 
     c = [[[NSTableColumn alloc] initWithIdentifier:@"note"] autorelease];
-    [[c headerCell] setStringValue:TCS("説明")];
+    [[c headerCell] setStringValue:TCL(TS_NOTE)];
     [c setWidth:380];
     [c setEditable:NO];
     [[c dataCell] setFont:[NSFont systemFontOfSize:13]];
@@ -66,8 +66,8 @@
     }
     [items release];
     items = [list copy];
-    [window setTitle:[NSString stringWithFormat:TCS("今回のおさらい　%@（%u 問）"),
-                      (genre != nil) ? genre : @"", (unsigned)[items count]]];
+    [window setTitle:TCSF(TS_REVIEW_TITLE,
+                      (genre != nil) ? [genre UTF8String] : "", (unsigned)[items count])];
     [table reloadData];
     if (![window isVisible]) {
         [window center];

@@ -1,0 +1,100 @@
+print(f"Total: {total} yen")	Prints with a variable embedded using an f-string. Put f before the quotes and the variable name inside { }
+name = input("Name: ")	Shows "Name: ", waits for input, and stores the typed string (such as yamada) in name
+age = int(input("Age: "))	Input is a string, so int() converts it to an integer before storing it in age
+if score >= 80:	If score is 80 or more, runs the indented lines that follow (don't forget the : at the end)
+elif score >= 60:	When the previous if did not match and score is 60 or more (elif is short for else if)
+for i in range(1, 11):	Repeats while i goes from 1 to 10 (the end value 11 of range is not included)
+for i, user in enumerate(users, start=1):	Repeats, taking a number i starting at 1 and the element user at the same time
+for name, score in zip(names, scores):	Takes the two lists together as pairs from the start (like "yamada" and 85)
+for key, value in config.items():	Takes the keys and values of the dictionary config one pair at a time
+while retries < 3:	Repeats while retries is less than 3 (it never ends unless something like retries += 1 runs inside)
+squares = [x * x for x in range(10)]	Makes a list of the squares of 0 to 9 in one line (a list comprehension)
+evens = [n for n in numbers if n % 2 == 0]	Makes a list of only the numbers whose remainder when divided by 2 is 0, that is, even numbers
+lengths = {name: len(name) for name in ["yamada", "tanaka"]}	Makes a dictionary with names as keys and their lengths as values (a dictionary comprehension)
+unique_tags = sorted(set(tags))	Removes duplicates with set() and turns the result into a sorted list with sorted()
+users.sort(key=lambda u: u["age"])	Sorts a list of dictionaries by the value of age (lambda: a small function made on the spot)
+top3 = sorted(scores, reverse=True)[:3]	Sorts from largest (reverse=True) and takes the first three ([:3])
+total = sum(prices)	Adds up all the numbers in the list prices
+average = sum(scores) / len(scores)	Divides the total by the count (len) to get the average
+longest = max(names, key=len)	Takes the name with the most characters (len)
+text = ", ".join(["yamada", "tanaka"])	Joins the list with ", " into one string, "yamada, tanaka"
+cols = line.strip().split(",")	Removes spaces and the newline at both ends (strip) and splits on commas into a list (split)
+nums = list(map(int, "10 20 30".split()))	Applies int to each space-separated string to make [10, 20, 30]
+if "error" in message.lower():	Lowercases the text (lower) and then checks whether it contains "error" (finds Error too)
+title = "sales_report_2026".replace("_", " ").title()	Replaces _ with spaces and capitalizes each word (Sales Report 2026)
+if filename.endswith(".csv"):	Checks whether the file name ends in .csv (use startswith to check the beginning)
+user_id = str(42).zfill(5)	Turns the number into a string and pads it on the left with 0 to 5 digits ("00042")
+price_text = f"{price:,} yen"	Shows the number with a comma every three digits (1234567 → 1,234,567)
+rate_text = f"{rate:.1%}"	Shows 0.756 as a percentage with one decimal place, 75.6% (the format comes after the :)
+with open("/home/yamada/memo.txt", encoding="utf-8") as f:	Opens the file for reading as UTF-8. It closes automatically when the with block ends
+lines = f.read().splitlines()	Reads the whole file into a list of lines split at newlines (without the newline characters)
+for line in f:	Reads the open file one line at a time (does not use too much memory even for large files)
+with open("report.txt", "w", encoding="utf-8") as f:	Opens a file for writing ("w": erases the contents and writes them anew)
+f.write(f"{name},{score}\n")	Writes one line such as "yamada,85" (\n is a newline; write does not add one automatically)
+with open("app.log", "a", encoding="utf-8") as f:	Opens a file for appending ("a": adds to the end of the current contents)
+from pathlib import Path	Imports Path for working with file and folder locations (works the same on any OS)
+for p in Path("/home/tanaka/logs").glob("*.log"):	Handles each .log file in tanaka's logs folder in turn, putting it in p
+Path("output/2026/12").mkdir(parents=True, exist_ok=True)	Creates the folder including the folders along the way (parents). No error if it already exists (exist_ok)
+text = Path("README.md").read_text(encoding="utf-8")	Opens, reads and closes the file in one line, getting its contents as a string
+if Path("config.json").exists():	Checks whether the file config.json exists
+import csv	Imports the standard module for reading and writing CSV
+reader = csv.DictReader(f)	Reads using the first-line headers as keys, so you can get values by column name like row["name"]
+writer = csv.writer(f)	Creates a helper for writing CSV to the open file f
+writer.writerow(["id", "name", "email"])	Writes one line with the list items separated by commas
+import json	Imports the standard module for reading and writing JSON
+data = json.load(f)	Reads JSON from the open file into dictionaries and lists
+json.dump(data, f, ensure_ascii=False, indent=2)	Writes JSON, keeping non-ASCII text as is instead of \u escapes and indenting by 2 for readability
+payload = json.dumps({"name": "yamada", "age": 30})	Converts a dictionary into a JSON string (the s in dumps stands for string)
+timeout = config.get("timeout", 30)	Uses the value of the key timeout if present, otherwise the default 30 ([ ] would raise an error)
+config.setdefault("retries", 3)	Sets the key retries to 3 if it is missing. Does nothing if it exists
+del users["tanaka"]	Removes the entry with the key "tanaka" from the dictionary users
+from collections import Counter	Imports Counter, which is handy for counting things
+top5 = Counter(words).most_common(5)	Counts how often each word appears and takes the top 5 as (word, count) pairs
+from collections import defaultdict	Imports defaultdict, a dictionary that supplies a value automatically for missing keys
+groups = defaultdict(list)	Makes a dictionary where missing keys get an empty list, so groups["Tokyo"].append("yamada") works right away
+def add(a, b):	Defines a function add that takes two arguments a and b (write the body indented on the next lines)
+def greet(name="guest"):	Defines a function where name becomes "guest" if the argument is left out (a default value)
+def total(*prices):	A function that takes any number of arguments (with *, they are collected into the tuple prices)
+def connect(host, **options):	Collects named arguments such as port=22 into the dictionary options
+def area(width: float, height: float) -> float:	A function with argument and return types written out (type hints help readers and editors)
+class User:	Defines the User class (a blueprint that bundles a user's data and behavior)
+def __init__(self, name, email):	The setup code called when you create one with User("yamada", "yamada@example.com")
+self.name = name	Saves the given name as the name of the created object itself (self)
+def __str__(self):	A special method that decides the string shown by print(user)
+from dataclasses import dataclass	Imports dataclass, which makes classes that just hold data easy to write
+@dataclass	Put on the next class, it creates __init__ and more for you (@ marks a decorator)
+try:	Starts code that might fail (raise an exception). On failure, it moves to except
+except FileNotFoundError:	What to do when a file was not found inside try
+except ValueError as e:	Catches the exception for an invalid value and puts it in e (print(e) tells you why)
+finally:	Code that always runs at the end, whether it succeeded or failed (such as closing a file)
+raise ValueError(f"invalid user id: {user_id}")	Raises an exception on purpose to tell the caller about the error
+import os	Imports the module for OS features such as environment variables and folders
+api_key = os.environ.get("API_KEY")	Reads the environment variable API_KEY (None if missing). Keeps keys out of your code
+files = os.listdir("/home/yamada/projects")	Gets a list of the file and folder names in yamada's projects folder
+import sys	Imports the module for information about the running Python and the command line
+sys.exit(1)	Ends the program. Anything other than 0 tells the caller it failed
+args = sys.argv[1:]	Takes yamada and what follows from python3 app.py yamada tanaka ([0] is the script name)
+import argparse	Imports the module that parses options such as --count 3
+parser.add_argument("--count", type=int, default=1)	Adds the --count option. Converts it to an integer and uses 1 if it is left out
+from datetime import datetime, timedelta	Imports datetime for dates and times and timedelta for lengths of time
+now = datetime.now()	Gets the current date and time
+stamp = now.strftime("%Y-%m-%d %H:%M")	Turns the date and time into a string like "2026-12-07 15:30" (%Y: year, %m: month)
+deadline = datetime.now() + timedelta(days=7)	Finds the date and time 7 days from now (timedelta adds or subtracts days and hours)
+import re	Imports the module for regular expressions (patterns of characters)
+m = re.search(r"\d{3}-\d{4}", address)	Searches for "3 digits-4 digits" (the shape of a Japanese postal code) (\d: digit; r"" keeps \ as is)
+emails = re.findall(r"[\w.]+@[\w.]+", text)	Finds everything shaped like an email address in text and returns them as a list
+import random	Imports the module for random numbers
+leader = random.choice(["yamada", "tanaka", "suzuki"])	Picks one person from the list at random
+random.shuffle(cards)	Shuffles the order of the list cards (the original list changes)
+import subprocess	Imports the module for running external commands such as ls from Python
+result = subprocess.run(["ls", "-l", "/home/yamada"], capture_output=True, text=True)	Runs a command and receives its output as a string (it goes into result.stdout)
+import sqlite3	Imports the standard module for SQLite databases
+conn = sqlite3.connect("shop.db")	Connects to shop.db (it is created if missing). Start working with cur = conn.cursor()
+cur.execute("SELECT * FROM users WHERE name = ?", ("tanaka",))	Searches with the value safely filled in at ? (pass values as a tuple like ( ,))
+conn.commit()	Makes INSERT and UPDATE changes permanent in the database (forget this and nothing is saved)
+import requests	Imports a popular library for talking to the web (needs pip install requests)
+r = requests.get("https://api.example.com/users/yamada", timeout=10)	Fetches the data at the URL. Gives up if there is no response within 10 seconds
+r.raise_for_status()	Raises an exception if the response is an error such as 404 or 500 (so you notice failures)
+import logging	Imports the standard module for writing activity records (logs)
+logging.basicConfig(level=logging.INFO)	Sets logging to show messages of INFO importance or higher (DEBUG is not shown)
+if __name__ == "__main__":	Runs the code below only when this file is run directly (not when it is imported)

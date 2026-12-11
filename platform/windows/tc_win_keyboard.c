@@ -1,6 +1,7 @@
 /*
  * tc_win_keyboard.c - キーボードの絵
  */
+#include "tc_lang.h"
 #include "tc_win_keyboard.h"
 #include "tc_weak.h"
 
@@ -88,7 +89,7 @@ static void draw_centered(HDC dc, const char *utf8, RECT r, HFONT f, COLORREF co
 static void draw_legend(HDC dc, int right, int y, HFONT f)
 {
     static const int order[4] = { TC_LEVEL_GOOD, TC_LEVEL_PRACTICE, TC_LEVEL_WEAK, TC_LEVEL_NODATA };
-    static const char *const names[4] = { "得意", "要練習", "苦手", "データ不足" };
+    const char *const names[4] = { tc_str(TS_LEVEL_GOOD), tc_str(TS_LEVEL_PRACTICE), tc_str(TS_LEVEL_WEAK), tc_str(TS_LEVEL_NODATA) };
     int widths[4], total = 0, i, x, box = tw_px(12);
 
     SelectObject(dc, f);
@@ -407,16 +408,16 @@ void tw_keyboard_guide(HWND h, uint32_t cp)
     }
     if (cp != 0 && tc_keyboard_lookup(d->kb, cp, &key, &shift)) {
         const tc_key *k = &d->kb->keys[key];
-        const char *name = (k->role == TC_KEY_SPACE) ? "スペース" : k->label;
+        const char *name = (k->role == TC_KEY_SPACE) ? tc_str(TS_SPACE) : k->label;
         if (shift) {
             int left;
             sk = tc_keyboard_shift_key(d->kb, (tc_finger)k->finger);
             left = (sk != NO_KEY && d->kb->keys[sk].role == TC_KEY_SHIFT_L);
-            snprintf(text, sizeof(text), "次のキー：%s ＋ %s　（%s ＋ %s）",
-                     left ? "左Shift" : "右Shift", name, tc_finger_name((tc_finger)k->finger),
-                     left ? "左手小指" : "右手小指");
+            snprintf(text, sizeof(text), tc_str(TS_NEXT_KEY_SHIFT),
+                     left ? tc_str(TS_SHIFT_LEFT) : tc_str(TS_SHIFT_RIGHT), name, tc_finger_name((tc_finger)k->finger),
+                     left ? tc_str(TS_FINGER_L_PINKY) : tc_str(TS_FINGER_R_PINKY));
         } else {
-            snprintf(text, sizeof(text), "次のキー：%s　（%s）", name, tc_finger_name((tc_finger)k->finger));
+            snprintf(text, sizeof(text), tc_str(TS_NEXT_KEY), name, tc_finger_name((tc_finger)k->finger));
         }
     } else {
         key = NO_KEY;

@@ -2,6 +2,7 @@
  * tc_session.c - 入力判定・計測・入力イベント記録
  */
 #include "tc_session.h"
+#include "tc_lang.h"
 #include "tc_problemset.h"
 #include "tc_utf8.h"
 
@@ -561,14 +562,14 @@ double tc_stats_accuracy(const tc_stats *st)
 const char *tc_status_message(tc_status st)
 {
     switch (st) {
-    case TC_OK:        return "正常に完了しました";
-    case TC_ERR_ARG:   return "引数が正しくありません";
-    case TC_ERR_NOMEM: return "メモリが不足しています";
-    case TC_ERR_IO:    return "ファイルを読み込めませんでした";
-    case TC_ERR_EMPTY: return "データがありません（問題または入力が空です）";
-    case TC_ERR_STATE: return "現在の状態では実行できません";
-    case TC_ERR_DB:    return "履歴データベースの読み書きに失敗しました";
-    case TC_ERR_VERSION: return "履歴データベースが新しい版のアプリで作られているため開けません";
+    case TC_OK:          return tc_str(TS_ST_OK);
+    case TC_ERR_ARG:     return tc_str(TS_ST_ARG);
+    case TC_ERR_NOMEM:   return tc_str(TS_ST_NOMEM);
+    case TC_ERR_IO:      return tc_str(TS_ST_IO);
+    case TC_ERR_EMPTY:   return tc_str(TS_ST_EMPTY);
+    case TC_ERR_STATE:   return tc_str(TS_ST_STATE);
+    case TC_ERR_DB:      return tc_str(TS_ST_DB);
+    case TC_ERR_VERSION: return tc_str(TS_ST_VERSION);
     }
-    return "不明なエラーです";
+    return tc_str(TS_ST_UNKNOWN);
 }

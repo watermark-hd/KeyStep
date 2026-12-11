@@ -1,0 +1,100 @@
+#include <stdio.h>	Includes screen and file input/output such as printf and fopen (< > means a standard header)
+#include <stdlib.h>	Includes common basics such as malloc, free, exit and atoi
+#include <string.h>	Includes string and memory functions such as strlen, strcmp and memcpy
+#include <stdint.h>	Includes integer types of a fixed size (number of bits), such as uint32_t
+#include <stdbool.h>	Lets you use the bool type and true and false
+#include "user.h"	Includes your own header user.h (" " searches the current folder)
+#define MAX_NAME 64	Defines MAX_NAME as 64. Before compiling, every place it is written becomes 64
+#define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))	A macro that divides the size of the whole array by the size of one element to get the count
+int main(int argc, char *argv[])	The program's entry point. argc is the number of arguments, argv the array of argument strings (argv[0] is the program name)
+return 0;	Returns 0 from main, telling the calling shell that it finished normally
+return EXIT_FAILURE;	Returns failure (EXIT_FAILURE is defined in stdlib.h, usually 1)
+printf("Hello, %s!\n", "yamada");	Prints with a string filled in at %s (\n is a newline; none is added automatically)
+printf("%d items\n", count);	Prints with an integer filled in at %d
+printf("%.2f\n", average);	Prints a decimal number to two decimal places (%f: decimal, .2: digits)
+printf("%5d | %-10s |\n", id, name);	Right-aligns the integer in 5 characters and left-aligns (-) the name in 10 to line up a table
+fprintf(stderr, "error: cannot open %s\n", path);	Prints a message to the error output (stderr), which is handled separately from normal output
+puts("done");	Prints a string followed by a newline (unlike printf, % formats cannot be used)
+scanf("%d", &age);	Reads an integer from the keyboard into age (& passes the variable's location)
+if (fgets(line, sizeof(line), stdin) == NULL)	Reads one line into line (without overflowing the array). NULL means the end of input
+line[strcspn(line, "\n")] = '\0';	Finds the newline at the end of what fgets read and replaces it with '\0', the end-of-string marker
+int scores[5] = {0};	Makes an array of 5 integers, all set to 0 (scores[0] to scores[4])
+char name[64] = "tanaka";	Puts "tanaka" in a 64-byte character array (a '\0' is added at the end, so up to 63 characters)
+const char *message = "saved";	A pointer to the location of the string "saved", which will not be changed
+unsigned int flags = 0;	An integer that has no negative values (unsigned). Often used when bits serve as flags
+uint32_t crc = 0xFFFFFFFFu;	Always a 32-bit unsigned integer (0x means hexadecimal, u marks it unsigned)
+size_t len = strlen(name);	Gets the length of the string (the bytes before '\0'). 6 for "tanaka"
+for (int i = 0; i < n; i++) {	Repeats while i goes up by 1 from 0 to n-1 (start; condition; step)
+for (size_t i = 0; i < ARRAY_SIZE(scores); i++) {	Repeats once for each element of the array scores
+while ((c = getchar()) != EOF) {	Reads a character into c and repeats unless it is the end of input (EOF)
+do {	A loop that runs once first and then checks the condition (closed with } while (condition);)
+} while (retry < 3);	If retry is less than 3, goes back to the start of do (don't forget the final ;)
+if (x > 0 && y > 0) {	When both x and y are positive (&& means "and", || means "or")
+} else if (x == 0) {	When the previous if did not match and x is 0 (== compares, = assigns)
+switch (command) {	Branches to the matching case depending on the value of command
+case 'q':	When command is the character 'q' (characters go in ' ', strings in " ")
+break;	Leaves the switch or loop here (without it at the end of a case, the next case runs too)
+continue;	Skips the rest of the loop body and moves on to the next round
+int max = (a > b) ? a : b;	Puts a in max if a is greater than b, otherwise b (the ternary operator)
+int add(int a, int b)	Defines the function add, which takes integers a and b and returns an integer (the body goes in { })
+static int counter = 0;	Written outside a function, makes a variable usable only in this file (other files can't see it)
+void swap(int *a, int *b)	A function that takes the locations (pointers) of two variables and swaps their values (void: returns nothing)
+int tmp = *a;	Takes the value that pointer a points to and puts it in tmp (* means "what it points to")
+*b = tmp;	Writes the value of tmp to where pointer b points (the caller's variable changes)
+int *p = &age;	Puts the location (address, taken with &) of the variable age in the pointer p
+user->age = 30;	Sets age to 30 through user, a pointer to a struct (same as (*user).age)
+struct user { char name[64]; int age; };	Defines the struct user, which bundles a name and an age (don't forget the final ;)
+typedef struct user User;	Gives struct user the short alias User
+typedef enum { RED, GREEN, BLUE } Color;	Makes the type Color of named constants (RED=0, GREEN=1, BLUE=2)
+struct user u = { .name = "yamada", .age = 30 };	Initializes by naming the members (you don't have to worry about the order)
+char *buf = malloc(size);	Borrows size bytes of memory. Give it back with free when you are done
+if (buf == NULL) {	Checks whether the memory could not be borrowed (NULL was returned). Always check this
+int *ids = calloc(n, sizeof(int));	Borrows memory for n ints and sets it all to 0
+tmp = realloc(ids, new_n * sizeof(*ids));	Changes the size of borrowed memory. Receives it in another variable in case it fails
+free(buf);	Gives back memory borrowed with malloc (don't use buf after giving it back)
+memset(buffer, 0, sizeof(buffer));	Fills every byte of the array buffer with 0
+memcpy(dest, src, n);	Copies n bytes from src to dest as they are
+strncpy(dest, src, sizeof(dest) - 1);	Copies a string with a length limit (prevents overflow, but you must add '\0' yourself)
+snprintf(path, sizeof(path), "/home/%s/%s", user, file);	Builds a string such as /home/yamada/memo.txt without going past the buffer size
+if (strcmp(cmd, "quit") == 0) {	Compares whether the string cmd equals "quit" (0 if equal; == cannot compare strings)
+if (strncmp(line, "GET ", 4) == 0) {	Compares whether the first 4 characters of line equal "GET "
+char *slash = strrchr(path, '/');	Finds the last / in path (shows where the file name starts; NULL if none)
+char *found = strstr(log_line, "ERROR");	Searches the string for "ERROR" and returns where it was found (NULL if not)
+char *token = strtok(line, ",");	Takes the first comma-separated part (from the second on, use strtok(NULL, ","))
+int n = atoi(argv[1]);	Converts the first argument's string to an integer (gives 0 if it can't, which you can't tell apart)
+long value = strtol(str, &end, 10);	Converts to an integer as base 10. end gets where conversion stopped, so you can detect errors
+double rate = strtod(str, NULL);	Converts a string to a decimal number (double)
+FILE *fp = fopen("/home/yamada/data.csv", "r");	Opens the file for reading ("r"). From now on, read through fp
+FILE *out = fopen("report.txt", "w");	Opens a file for writing ("w"). If it exists, its contents are erased (use "a" to append)
+if (fp == NULL) { perror("fopen"); return 1; }	If it cannot be opened, prints the reason (such as No such file) and exits
+while (fgets(line, sizeof(line), fp) != NULL) {	Reads the file one line at a time until the end (NULL)
+fprintf(out, "%d,%s\n", id, name);	Writes one line such as "1,yamada" to the file out
+size_t n = fread(buf, 1, sizeof(buf), fp);	Reads up to the size of buf in 1-byte units at once. Returns how much was actually read
+fwrite(buf, 1, n, out);	Writes n bytes from buf to the file at once
+fseek(fp, 0, SEEK_END);	Moves the read/write position to 0 bytes from the end of the file (SEEK_END)
+long size = ftell(fp);	Gets the current position. After moving to the end, this is the file size
+fclose(fp);	Closes the open file (makes sure what you wrote is saved)
+qsort(scores, n, sizeof(int), compare);	Sorts an array (array, number of elements, size of one element, comparison function)
+int compare(const void *a, const void *b)	The comparison function passed to qsort. Negative, 0 or positive tells the order of a and b
+return *(const int *)a - *(const int *)b;	Turns void * into int *, takes the values, and returns the difference (sorts smallest first)
+if (flags & FLAG_VERBOSE) {	Checks whether the FLAG_VERBOSE bit is set in flags (& is bitwise "and")
+flags |= FLAG_DEBUG;	Sets the FLAG_DEBUG bit (|= does "or" and assigns)
+flags &= ~FLAG_DEBUG;	Clears only the FLAG_DEBUG bit (~ flips the bits)
+unsigned int high = value >> 8;	Shifts right by 8 bits to take the upper part (the same as dividing by 256)
+assert(user != NULL);	If the condition is false, prints where and stops the program (a check used during development)
+#ifndef USER_H	If USER_H is not defined yet, reads up to #endif (prevents including a header twice)
+#define USER_H	Defines USER_H. The second time the header is included, #ifndef skips it
+#endif	The end of a section started with #ifndef or #ifdef
+#ifdef DEBUG	Uses the code up to #endif only when DEBUG is defined (gcc -DDEBUG defines it)
+extern int verbose;	Declares that this file also uses the variable verbose defined in another file
+const int *p = scores;	A pointer whose target cannot be changed (*p = 1 is an error)
+char **names = malloc(count * sizeof(char *));	Borrows memory for an array of count strings (char *)
+void (*callback)(int) = on_event;	A pointer to a function that takes an int. callback(1) calls on_event(1)
+exit(EXIT_SUCCESS);	Ends the program normally from inside any function
+srand((unsigned)time(NULL));	Seeds the random numbers with the current time (different numbers each run; do it once at the start)
+int dice = rand() % 6 + 1;	Adds 1 to the remainder of a random number divided by 6 (0 to 5) for a number from 1 to 6
+time_t now = time(NULL);	Gets the current time as seconds since 1970 (needs #include <time.h>)
+gcc -Wall -O2 -o hello main.c	Compiles main.c into hello (-Wall: show all warnings, -O2: optimize)
+gcc -g -fsanitize=address -o hello main.c	Builds so memory mistakes can be found at run time (-g: debug information)
+./hello yamada	Runs hello in the current folder with the argument yamada (argv[1] becomes "yamada")
+if (argc < 2) { fprintf(stderr, "usage: %s name\n", argv[0]); return 1; }	If there are not enough arguments, prints the usage and exits

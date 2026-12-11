@@ -117,8 +117,8 @@ static float TCXFor(size_t i, size_t n, NSRect plot)
     /* 題名と凡例 */
     [title drawAtPoint:NSMakePoint(area.origin.x + 4, NSMaxY(area) - 16) withAttributes:titleAttrs];
     if (showAvg) {
-        NSString *legend = [NSString stringWithFormat:TCS("━ %@　┅ 直近%d点の移動平均"),
-                            title, TC_TREND_AVERAGE_POINTS];
+        NSString *legend = TCSF(TS_CHART_LEGEND,
+                            [title UTF8String], TC_TREND_AVERAGE_POINTS);
         [legend drawAtPoint:NSMakePoint(area.origin.x + 160, NSMaxY(area) - 15)
              withAttributes:TCTextAttrs(10, [NSColor disabledControlTextColor])];
     }
@@ -158,7 +158,7 @@ static float TCXFor(size_t i, size_t n, NSRect plot)
     if (goal >= ymin && goal <= ymax) {
         CGFloat dash[2] = { 6.0f, 4.0f };
         float y = (float)(plot.origin.y + plot.size.height * (goal - ymin) / (ymax - ymin));
-        NSString *label = TCS("目標");
+        NSString *label = TCL(TS_CHART_GOAL);
         NSDictionary *ga = TCTextAttrs(10, [NSColor colorWithCalibratedRed:0.85f green:0.2f blue:0.2f alpha:1.0f]);
         path = [NSBezierPath bezierPath];
         [path moveToPoint:NSMakePoint(plot.origin.x, y)];
@@ -272,12 +272,12 @@ static float TCXFor(size_t i, size_t n, NSRect plot)
             accBottom = 90;
         }
         [self drawPlot:NSMakeRect(0, half, b.size.width, half)
-                 title:TCS("入力速度（文字/分）") unit:@""
+                 title:TCL(TS_CHART_SPEED) unit:@""
                   ymin:0 ymax:cpmTop field:0 showAverage:YES
                  color:[NSColor colorWithCalibratedRed:0.15f green:0.45f blue:0.85f alpha:1.0f]
                   goal:goalCpm];
         [self drawPlot:NSMakeRect(0, 0, b.size.width, half)
-                 title:TCS("正確性") unit:@"%"
+                 title:TCL(TS_ACCURACY) unit:@"%"
                   ymin:accBottom ymax:100 field:1 showAverage:NO
                  color:[NSColor colorWithCalibratedRed:0.20f green:0.62f blue:0.35f alpha:1.0f]
                   goal:goalAccuracy];

@@ -1,0 +1,100 @@
+const members = ["yamada", "tanaka"];	Puts an array in the constant members (const cannot be reassigned, but you can still add items)
+let count = 0;	Creates a variable count that you can reassign later (use const if you won't reassign it)
+console.log(`Total: ${total} yen`);	Embeds a value with ${ } in a template string wrapped in ` ` and prints it
+console.error("Failed to load users:", error);	Logs as an error (shown in red in the developer tools)
+if (user && user.isAdmin) {	Runs the code in { } if user exists and (&&) is an administrator
+const nickname = user?.profile?.nickname ?? "guest";	Does not fail if something along the way is empty (?.), and uses "guest" if the result is empty (??)
+const label = count > 0 ? `${count} items` : "empty";	condition ? if true : if false (the ternary operator). The count if there is one, otherwise empty
+for (const name of members) {	Repeats, putting each element of the array members into name (of: takes the elements)
+for (const [key, value] of Object.entries(config)) {	Takes the keys and values of the object one pair at a time
+members.forEach((name, i) => console.log(i + 1, name));	Takes each element and its index (from 0) and prints them numbered from 1
+const doubled = prices.map((p) => p * 2);	Makes a new array by applying a function to each element (=> is an arrow function)
+const active = users.filter((u) => u.active);	Makes a new array of only the elements for which the function returns true
+const total = prices.reduce((sum, p) => sum + p, 0);	Starts at 0, adds each element to sum, and gets the total
+const tanaka = users.find((u) => u.name === "tanaka");	Takes the first element whose name is tanaka (undefined if none). === is a strict comparison
+const index = tasks.findIndex((t) => t.done);	Finds the position (from 0) of the first element that matches (-1 if none)
+const hasError = results.some((r) => !r.ok);	true if even one result is not ok (some: at least one)
+const allDone = tasks.every((t) => t.done);	true if every element is done (every: all)
+if (tags.includes("urgent")) {	Runs the code in { } if the array tags contains "urgent"
+users.sort((a, b) => a.age - b.age);	Sorts by age, youngest first (a goes first if the difference is negative). The original array changes
+const sorted = [...members].sort();	Copies the array with ... and then sorts it (the original array stays the same)
+const all = [...teamA, ...teamB];	Spreads out (...) the contents of two arrays into one new array
+const updated = { ...settings, theme: "dark" };	Copies settings into a new object with only theme set to "dark"
+const { name, email } = user;	Takes name and email out of user into constants of the same names (destructuring)
+const [first, ...rest] = queue;	Splits the array into its first element, first, and all the rest, rest
+const unique = [...new Set(tags)];	Removes duplicates by putting them in a Set and turns it back into an array with ...
+const keys = Object.keys(config);	Gets the names of the object's keys as an array
+const text = members.join(", ");	Joins the array with ", " into the string "yamada, tanaka"
+const cols = line.trim().split(",");	Removes spaces at both ends (trim) and splits on commas into an array (split)
+const slug = "Hello World Post".toLowerCase().replaceAll(" ", "-");	Lowercases and replaces spaces with - to make hello-world-post for use in a URL
+const userId = String(42).padStart(5, "0");	Turns it into a string padded on the left with 0 to 5 digits, "00042"
+const price = Number(priceInput.value);	Converts the input field's value (always a string) into a number
+const id = parseInt(params.get("id"), 10);	Converts a string into a base-10 integer ("42abc" gives 42)
+const yen = amount.toLocaleString("ja-JP");	Adds a comma every three digits, Japanese style (1234567 → "1,234,567")
+const rounded = Math.round(value * 100) / 100;	Multiplies by 100, rounds, and divides by 100 to keep two decimal places
+const dice = Math.floor(Math.random() * 6) + 1;	Multiplies a random number from 0 up to 1 by 6, rounds down, and adds 1 for an integer from 1 to 6
+function add(a, b) {	Defines a function add that takes two arguments a and b (return gives back the result)
+const greet = (name = "guest") => `Hello, ${name}`;	An arrow function where the argument becomes "guest" if left out. On one line you can omit { } and return
+function sum(...numbers) {	A function that takes any number of arguments (with ..., they arrive in numbers as an array)
+export default function App() {	Exports the function App as this file's main export (use it with import App from "./App")
+export const API_URL = "https://api.example.com";	Exports a constant by name (use it with import { API_URL } from "./config")
+import { useState, useEffect } from "react";	Imports useState and useEffect by name from React
+import fs from "node:fs/promises";	Imports Node.js file operations in a form you can use with await
+const data = JSON.parse(text);	Converts a JSON string into a JavaScript object
+const body = JSON.stringify({ name: "yamada", age: 30 });	Converts an object into a JSON string (for sending or saving)
+const res = await fetch("/api/users/yamada");	Fetches data from the server's API and waits (await) for the response
+if (!res.ok) throw new Error(`HTTP ${res.status}`);	If the response is not a success (200s), raises an error with the status code
+const user = await res.json();	Reads the response body as JSON and turns it into an object (this needs await too)
+await fetch("/api/users", { method: "POST", headers: { "Content-Type": "application/json" }, body });	Sends JSON with POST. headers tells the server "the contents are JSON"
+async function loadUsers() {	Defines an asynchronous function that can use await inside (calling it returns a Promise)
+try {	Starts code that might fail. On an error, it moves to catch
+} catch (error) {	Receives an error raised inside try as error and handles it
+} finally {	Code that always runs at the end, whether it succeeded or failed (such as hiding a loading message)
+const [users, orders] = await Promise.all([fetchUsers(), fetchOrders()]);	Starts two requests at once and waits for both to finish to get the results
+await new Promise((resolve) => setTimeout(resolve, 1000));	Waits 1000 milliseconds (1 second) before moving on
+setTimeout(() => showMessage("Saved"), 3000);	Runs the function once after 3000 milliseconds (3 seconds)
+const timer = setInterval(updateClock, 1000);	Runs updateClock every second (saves the number used to stop it in timer)
+clearInterval(timer);	Stops the repetition started with setInterval
+const button = document.querySelector("#submit");	Gets the element whose id is submit (written like CSS: # for id, . for class)
+const rows = document.querySelectorAll(".row");	Gets every element whose class is row
+button.addEventListener("click", handleClick);	Registers the function handleClick to run when the button is clicked
+form.addEventListener("submit", (e) => e.preventDefault());	Stops the page from reloading (the default behavior) when the form is submitted
+input.addEventListener("input", (e) => search(e.target.value));	Searches with the field's current value every time a character is typed
+title.textContent = `Welcome, ${user.name}`;	Replaces the element's text (textContent is safe because it is not read as HTML)
+menu.classList.toggle("open");	Removes the class open if present, otherwise adds it (such as opening and closing a menu)
+dialog.style.display = "none";	Hides the element by changing its CSS directly
+const li = document.createElement("li");	Creates a new li element (it is not on the screen yet)
+list.appendChild(li);	Adds the created element to the end of list so it appears on the screen
+link.setAttribute("href", "/users/tanaka");	Sets the value of the element's href attribute
+const value = nameInput.value.trim();	Gets the input field's value with spaces at both ends removed
+localStorage.setItem("theme", "dark");	Saves a value in the browser under the name "theme" (it stays after closing)
+const theme = localStorage.getItem("theme") ?? "light";	Reads the saved value and uses "light" if there is none
+const params = new URLSearchParams(location.search);	Parses the ?user=yamada&page=2 part of the URL so you can get values with params.get("user")
+window.scrollTo({ top: 0, behavior: "smooth" });	Scrolls smoothly to the top of the page
+const now = new Date();	Creates a Date for the current date and time
+const today = new Date().toISOString().slice(0, 10);	Makes a date like "2026-12-07" (it is in UTC, so in some time zones it can be off by a day)
+const elapsed = Date.now() - startedAt;	Gets the elapsed time since the start in milliseconds (Date.now() is the current time as a number)
+class User {	Defines the User class (a blueprint that bundles data and behavior)
+constructor(name, email) {	The setup code called when you create one with new User("yamada", "yamada@example.com")
+this.name = name;	Saves the given name as the name of the object being created (this)
+class Admin extends User {	Defines an Admin class that inherits (extends) the features of User
+static fromJSON(json) {	A method you can call on the class directly, like User.fromJSON(...), without new
+const [count, setCount] = useState(0);	Remembers a value in React. count is the current value; changing it with setCount redraws the screen
+useEffect(() => { loadUsers(); }, []);	Runs once when the component first appears on screen ([ ] is the list of "when these change")
+return <button onClick={() => setCount(count + 1)}>{count}</button>;	Returns a button whose number goes up by 1 when clicked (JSX: lets you write HTML-like code)
+{users.map((u) => <li key={u.id}>{u.name}</li>)}	Makes a list of li elements from an array (key is a marker React uses to tell elements apart)
+const express = require("express");	Loads Express, a library for building web servers (require is the older Node.js style)
+app.get("/api/users/:name", (req, res) => res.json(findUser(req.params.name)));	Answers GET requests to /api/users/yamada with JSON (the :name part is req.params.name)
+app.listen(3000, () => console.log("http://localhost:3000"));	Starts the server on port 3000 and prints the URL once it is running
+const text = await fs.readFile("/home/yamada/memo.txt", "utf8");	Reads a file as a UTF-8 string
+await fs.writeFile("users.json", JSON.stringify(users, null, 2));	Writes JSON indented by 2 to a file
+const port = process.env.PORT || 3000;	Uses the PORT environment variable if set, otherwise 3000 (|| uses the right side if the left is empty)
+process.exit(1);	Ends the Node.js program (anything other than 0 signals failure)
+if (typeof value === "string") {	Checks whether the value's type is a string (typeof also returns "number", "object" and so on)
+if (Array.isArray(data)) {	Checks whether the value is an array (typeof gives "object" for arrays too)
+const isEmpty = Object.keys(obj).length === 0;	Checks whether the object has no keys at all, that is, whether it is empty
+const emailRe = /^[\w.-]+@[\w.-]+\.\w+$/;	A regular expression for the shape of an email address (^ is the start, $ the end, + one or more)
+if (!emailRe.test(email)) return false;	If it does not match the pattern (!: not), returns false and stops
+switch (action.type) {	Branches to the matching case depending on the value of action.type
+case "add":	What to do when the value is "add" (without break at the end, it continues into the next case)
+default:	What to do when no case matches

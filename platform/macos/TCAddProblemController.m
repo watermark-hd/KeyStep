@@ -71,48 +71,43 @@ static NSButton *TCButtonAt(NSView *v, NSRect r, NSString *title, id target, SEL
                                          styleMask:(NSTitledWindowMask | NSClosableWindowMask)
                                            backing:NSBackingStoreBuffered
                                              defer:YES];
-    [window setTitle:TCS("問題を追加")];
+    [window setTitle:TCL(TS_ADD_TITLE)];
     [window setReleasedWhenClosed:NO];
     v = [window contentView];
 
-    TCLabelAt(v, NSMakeRect(20, 308, 80, 20), TCS("ジャンル"));
+    TCLabelAt(v, NSMakeRect(20, 308, 80, 20), TCL(TS_LABEL_GENRE));
     genrePopup = [[[NSPopUpButton alloc] initWithFrame:NSMakeRect(100, 302, 250, 26) pullsDown:NO] autorelease];
     [genrePopup setTarget:self];
     [genrePopup setAction:@selector(genreChanged:)];
     [v addSubview:genrePopup];
 
-    TCLabelAt(v, NSMakeRect(360, 308, 50, 20), TCS("名前"));
+    TCLabelAt(v, NSMakeRect(360, 308, 50, 20), TCL(TS_ADD_NAME));
     nameField = [[[NSTextField alloc] initWithFrame:NSMakeRect(410, 306, 170, 22)] autorelease];
     [v addSubview:nameField];
 
-    TCLabelAt(v, NSMakeRect(20, 266, 80, 20), TCS("問題文"));
+    TCLabelAt(v, NSMakeRect(20, 266, 80, 20), TCL(TS_ADD_TEXT));
     problemField = [[[NSTextField alloc] initWithFrame:NSMakeRect(100, 264, 480, 24)] autorelease];
     [problemField setFont:[NSFont systemFontOfSize:15]];
     [v addSubview:problemField];
 
-    TCLabelAt(v, NSMakeRect(20, 230, 80, 20), TCS("説明"));
+    TCLabelAt(v, NSMakeRect(20, 230, 80, 20), TCL(TS_NOTE));
     noteField = [[[NSTextField alloc] initWithFrame:NSMakeRect(100, 228, 480, 22)] autorelease];
     [v addSubview:noteField];
-    TCLabelAt(v, NSMakeRect(100, 206, 480, 18), TCS("説明は省略できます（例：ファイルの一覧を詳しく表示する）"))
+    TCLabelAt(v, NSMakeRect(100, 206, 480, 18), TCL(TS_ADD_NOTE_HINT))
         ;
 
-    TCButtonAt(v, NSMakeRect(474, 166, 112, 32), TCS("追加"), self, @selector(add:));
+    TCButtonAt(v, NSMakeRect(474, 166, 112, 32), TCL(TS_ADD_BUTTON), self, @selector(add:));
     statusField = TCLabelAt(v, NSMakeRect(20, 174, 450, 20), @"");
     [statusField setTextColor:[NSColor colorWithCalibratedRed:0.1f green:0.45f blue:0.2f alpha:1.0f]];
 
     guide = TCLabelAt(v, NSMakeRect(20, 50, 560, 112),
-        TCS("追加した問題は、メイン画面のジャンルに「（自作）」として表示されます。\n"
-            "「TXTファイルを読み込む…」で、ほかのTXTファイルの問題をまとめて登録できます。"
-            "上で選んだジャンルに追加し、「新しいジャンルを作る」のときは名前の欄（空ならファイル名）の"
-            "ジャンルを作ります。書き方：1行に1問。説明を付けるときは「問題文」「タブ」「説明」の順です"
-            "（UTF-8・Shift_JIS のどちらでも読めます）。\n"
-            "修正や削除は「問題のフォルダを開く」から、テキストエディットなどで直接編集できます。"));
+        TCL(TS_ADD_HELP_MAC));
     [[guide cell] setWraps:YES];
     [guide setFont:[NSFont systemFontOfSize:11]];
     [guide setTextColor:[NSColor disabledControlTextColor]];
 
-    TCButtonAt(v, NSMakeRect(14, 12, 220, 32), TCS("TXTファイルを読み込む…"), self, @selector(importFile:));
-    TCButtonAt(v, NSMakeRect(234, 12, 200, 32), TCS("問題のフォルダを開く"), self, @selector(openFolder:));
+    TCButtonAt(v, NSMakeRect(14, 12, 220, 32), TCL(TS_ADD_IMPORT), self, @selector(importFile:));
+    TCButtonAt(v, NSMakeRect(234, 12, 200, 32), TCL(TS_ADD_OPEN_FOLDER), self, @selector(openFolder:));
 }
 
 /* 自作の問題TXTを探してポップアップを作り直す */
@@ -134,7 +129,7 @@ static NSButton *TCButtonAt(NSView *v, NSRect r, NSString *title, id target, SEL
             [genrePopup addItemWithTitle:[[n stringByDeletingPathExtension] precomposedStringWithCanonicalMapping]];
         }
     }
-    [genrePopup addItemWithTitle:TCS("新しいジャンルを作る")];
+    [genrePopup addItemWithTitle:TCL(TS_ADD_NEW_GENRE)];
     [files release];
     files = [list retain];
     if (selectPath != nil && [files indexOfObject:selectPath] != NSNotFound) {
@@ -203,13 +198,13 @@ static NSString *TCSafeFileName(NSString *name)
     note = [note precomposedStringWithCanonicalMapping];
 
     if (dir == nil) {
-        [self setStatus:TCS("問題の保存場所が見つかりません。") ok:NO];
+        [self setStatus:TCL(TS_ADD_NO_DIR) ok:NO];
         return;
     }
     if (idx < 0 || (NSUInteger)idx >= [files count]) {
         NSString *name = TCSafeFileName([nameField stringValue]);
         if ([name length] == 0) {
-            [self setStatus:TCS("新しいジャンルの名前を入力してください。") ok:NO];
+            [self setStatus:TCL(TS_ADD_NEED_NAME) ok:NO];
             [window makeFirstResponder:nameField];
             return;
         }
@@ -218,12 +213,12 @@ static NSString *TCSafeFileName(NSString *name)
         path = [files objectAtIndex:(NSUInteger)idx];
     }
     if ([problem length] == 0) {
-        [self setStatus:TCS("問題文を入力してください。") ok:NO];
+        [self setStatus:TCL(TS_ADD_NEED_TEXT) ok:NO];
         [window makeFirstResponder:problemField];
         return;
     }
     if ([problem rangeOfString:@"\t"].location != NSNotFound) {
-        [self setStatus:TCS("問題文にタブは使えません。") ok:NO];
+        [self setStatus:TCL(TS_ADD_NO_TAB) ok:NO];
         return;
     }
 
@@ -232,7 +227,7 @@ static NSString *TCSafeFileName(NSString *name)
         for (i = 0; i < ps.count; i++) {
             if (strcmp(ps.items[i].utf8, [problem UTF8String]) == 0) {
                 tc_problemset_free(&ps);
-                [self setStatus:TCS("この問題はすでにあります。") ok:NO];
+                [self setStatus:TCL(TS_ADD_EXISTS) ok:NO];
                 return;
             }
         }
@@ -243,12 +238,10 @@ static NSString *TCSafeFileName(NSString *name)
     st = tc_problemset_append([path fileSystemRepresentation], [problem UTF8String],
                               ([note length] > 0) ? [note UTF8String] : NULL);
     if (st != TC_OK) {
-        [self setStatus:[NSString stringWithFormat:TCS("追加できませんでした（%@）。"),
-                         TCS(tc_status_message(st))] ok:NO];
+        [self setStatus:TCSF(TS_ADD_FAILED, tc_status_message(st)) ok:NO];
         return;
     }
-    [self setStatus:[NSString stringWithFormat:TCS("追加しました（このジャンルは %u 問）。"),
-                     (unsigned)(count + 1)] ok:YES];
+    [self setStatus:TCSF(TS_ADD_DONE, (unsigned)(count + 1)) ok:YES];
     [problemField setStringValue:@""];
     [noteField setStringValue:@""];
     [self reloadFiles:path];
@@ -318,7 +311,7 @@ static NSString *TCDecodeText(NSData *data, NSString **enc)
     tc_status st;
 
     if (dir == nil) {
-        [self setStatus:TCS("問題の保存場所が見つかりません。") ok:NO];
+        [self setStatus:TCL(TS_ADD_NO_DIR) ok:NO];
         return;
     }
     src = TCAskOpenPath();
@@ -327,16 +320,16 @@ static NSString *TCDecodeText(NSData *data, NSString **enc)
     }
     data = [NSData dataWithContentsOfFile:src];
     if (data == nil) {
-        [self setStatus:TCS("ファイルを読み込めませんでした。") ok:NO];
+        [self setStatus:TCL(TS_ADD_READ_FAILED) ok:NO];
         return;
     }
     if ([data length] > 8 * 1024 * 1024) {
-        [self setStatus:TCS("ファイルが大きすぎます（8MB まで）。") ok:NO];
+        [self setStatus:TCL(TS_ADD_TOO_BIG) ok:NO];
         return;
     }
     text = TCDecodeText(data, &enc);
     if (text == nil) {
-        [self setStatus:TCS("ファイルの文字コードを判別できませんでした。") ok:NO];
+        [self setStatus:TCL(TS_ADD_ENCODING) ok:NO];
         return;
     }
     text = [text precomposedStringWithCanonicalMapping];
@@ -350,17 +343,17 @@ static NSString *TCDecodeText(NSData *data, NSString **enc)
                                    precomposedStringWithCanonicalMapping]);
         }
         if ([name length] == 0) {
-            [self setStatus:TCS("新しいジャンルの名前を入力してください。") ok:NO];
+            [self setStatus:TCL(TS_ADD_NEED_NAME) ok:NO];
             return;
         }
         path = [dir stringByAppendingPathComponent:[name stringByAppendingPathExtension:@"txt"]];
         if ([[NSFileManager defaultManager] fileExistsAtPath:path]) {
             NSAlert *alert = [NSAlert alertWithMessageText:
-                                  [NSString stringWithFormat:TCS("「%@」というジャンルはすでにあります。"), name]
-                                             defaultButton:TCS("追加する")
-                                           alternateButton:TCS("キャンセル")
+                                  TCSF(TS_ADD_GENRE_EXISTS, [name UTF8String])
+                                             defaultButton:TCL(TS_ADD_DO_ADD)
+                                           alternateButton:TCL(TS_CANCEL)
                                                otherButton:nil
-                                 informativeTextWithFormat:@"%@", TCS("このジャンルに、まだない問題だけを追加します。")];
+                                 informativeTextWithFormat:@"%@", TCL(TS_ADD_GENRE_EXISTS_INFO)];
             if ([alert runModal] != NSAlertDefaultReturn) {
                 return;
             }
@@ -372,27 +365,23 @@ static NSString *TCDecodeText(NSData *data, NSString **enc)
     genre = [[[path lastPathComponent] stringByDeletingPathExtension] precomposedStringWithCanonicalMapping];
     if (st == TC_OK) {
         if (skipped > 0) {
-            [self setStatus:[NSString stringWithFormat:
-                TCS("「%@」に %u 問を読み込みました（%@。重複などで %u 行は飛ばしました）。"),
-                genre, (unsigned)added, enc, (unsigned)skipped] ok:YES];
+            [self setStatus:TCSF(TS_IMPORT_DONE_SKIP,
+                [genre UTF8String], (unsigned)added, [enc UTF8String], (unsigned)skipped) ok:YES];
         } else {
-            [self setStatus:[NSString stringWithFormat:TCS("「%@」に %u 問を読み込みました（%@）。"),
-                genre, (unsigned)added, enc] ok:YES];
+            [self setStatus:TCSF(TS_IMPORT_DONE,
+                [genre UTF8String], (unsigned)added, [enc UTF8String]) ok:YES];
         }
         [nameField setStringValue:@""];
         [self reloadFiles:path];
         [owner reloadGenresSelecting:nil];
     } else if (st == TC_ERR_EMPTY) {
         if (skipped > 0) {
-            [self setStatus:[NSString stringWithFormat:
-                TCS("追加できる問題がありませんでした（%u 行はすでにあるか、読めない文字を含みます）。"),
-                (unsigned)skipped] ok:NO];
+            [self setStatus:TCSF(TS_IMPORT_NONE_DUP, (unsigned)skipped) ok:NO];
         } else {
-            [self setStatus:TCS("追加できる問題がありませんでした（空のファイルです）。") ok:NO];
+            [self setStatus:TCL(TS_IMPORT_NONE_EMPTY) ok:NO];
         }
     } else {
-        [self setStatus:[NSString stringWithFormat:TCS("読み込めませんでした（%@）。"),
-                         TCS(tc_status_message(st))] ok:NO];
+        [self setStatus:TCSF(TS_IMPORT_FAILED, tc_status_message(st)) ok:NO];
     }
 }
 

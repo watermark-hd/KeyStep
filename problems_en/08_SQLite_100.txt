@@ -1,0 +1,100 @@
+sqlite3 shop.db	Opens the database file shop.db (creates it if missing). Type .quit when you are done
+.tables	Lists the names of the tables in the open database (commands starting with . are sqlite3-only)
+.schema users	Shows the CREATE statement used to make the users table (to check column names and types)
+.headers on	Shows the column names on the first line of query results (off hides them)
+.mode column	Shows query results with aligned column widths (easy for people to read)
+.mode box	Shows query results as a table with ruled borders (available in newer sqlite3)
+.mode csv	Shows query results as comma-separated values (CSV)
+.import --csv members.csv users	Imports the contents of members.csv into the users table (--csv: read as CSV)
+.output tanaka_orders.csv	Writes the following query results to tanaka_orders.csv instead of the screen
+.output stdout	Sends results back to the screen (stdout is output to the screen)
+.read schema.sql	Reads and runs all the SQL written in schema.sql
+.dump users	Writes out the users table as SQL that can rebuild it (CREATE and INSERT)
+.backup backup_20261207.db	Backs up the whole open database to another file
+.databases	Shows the names and file locations of the open databases
+.indexes orders	Lists the indexes (lookup tables that speed up searches) on the orders table
+.timer on	Shows how long each SQL statement takes (used to find slow SQL)
+.quit	Exits sqlite3 (.exit does the same)
+.help	Lists the dot commands available in sqlite3 with descriptions
+sqlite3 shop.db ".tables"	Runs a single command and shows the result without opening sqlite3
+sqlite3 -header -csv shop.db "SELECT * FROM users;" > users.csv	Saves query results to a file as CSV (-csv) with column names (-header)
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE);	Creates users. PRIMARY KEY: numbers are assigned automatically, NOT NULL: no empty values, UNIQUE: no duplicates
+CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY, message TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP);	Creates logs if it does not exist (DEFAULT: the current date and time is used when the value is left out)
+CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id), total INTEGER);	Creates orders. REFERENCES: user_id may only hold values that exist in users' id (a foreign key)
+ALTER TABLE users ADD COLUMN city TEXT;	Adds a city column for where each user lives to the users table (existing rows get NULL)
+ALTER TABLE users RENAME COLUMN name TO full_name;	Renames the column name to full_name
+ALTER TABLE logs RENAME TO app_logs;	Renames the table logs to app_logs
+DROP TABLE IF EXISTS temp_import;	Deletes the temp_import table if it exists (IF EXISTS: no error if it doesn't)
+CREATE INDEX idx_orders_user_id ON orders(user_id);	Creates an index to speed up searching by user_id (often named idx_table_column)
+CREATE UNIQUE INDEX idx_users_email ON users(email);	Creates an index that makes searching by email fast and also forbids duplicates
+CREATE VIEW tokyo_users AS SELECT * FROM users WHERE city = 'Tokyo';	Creates a virtual table (a view) that shows only users in Tokyo. Use it with SELECT * FROM tokyo_users
+INSERT INTO users (name, email) VALUES ('yamada', 'yamada@example.com');	Adds one row to users. Match the order of the column names with the order of the VALUES
+INSERT INTO users (name, email) VALUES ('tanaka', 'tanaka@example.com'), ('suzuki', 'suzuki@example.com');	Adds several rows at once by joining ( ) groups with commas
+INSERT OR IGNORE INTO tags (name) VALUES ('python');	If adding fails, for example because of a duplicate, does nothing instead of raising an error
+INSERT OR REPLACE INTO settings (key, value) VALUES ('theme', 'dark');	Replaces the whole row if the same key exists, otherwise adds it
+INSERT INTO settings (key, value) VALUES ('lang', 'ja') ON CONFLICT(key) DO UPDATE SET value = excluded.value;	Updates only value if key is a duplicate (an UPSERT; excluded holds the values you tried to insert)
+INSERT INTO archive_logs SELECT * FROM logs WHERE created_at < '2026-01-01';	Copies logs from before 2026, taken with SELECT, into another table as they are
+SELECT * FROM users;	Gets all the columns (* means all) and all the rows of users
+SELECT name, email FROM users;	Gets only the name and email columns (narrowing to the columns you need is faster and easier to read)
+SELECT * FROM users WHERE name = 'yamada';	Gets only the rows whose name is yamada (WHERE: condition. Strings go in ' ')
+SELECT * FROM users WHERE city = 'Osaka' AND age >= 20;	Gets users who live in Osaka and (AND) are 20 or older
+SELECT * FROM users WHERE city = 'Tokyo' OR city = 'Osaka';	Gets users who live in Tokyo or (OR) Osaka
+SELECT * FROM users WHERE name LIKE 'ta%';	Gets users whose names start with ta (% matches any number of characters; tanaka matches)
+SELECT * FROM users WHERE email LIKE '%@example.com';	Gets users whose email addresses end in @example.com
+SELECT * FROM orders WHERE status IN ('paid', 'shipped');	Gets orders whose status is either paid or shipped (IN: any of the list)
+SELECT * FROM orders WHERE total BETWEEN 1000 AND 5000;	Gets orders whose total is from 1000 to 5000 (both ends included)
+SELECT * FROM users WHERE deleted_at IS NULL;	Gets rows where deleted_at is empty (NULL), that is, not deleted (= NULL does not work)
+SELECT * FROM orders ORDER BY created_at DESC;	Sorts orders by creation time, newest first (DESC: largest first, ASC: smallest first)
+SELECT * FROM products ORDER BY price ASC, name;	Sorts by price from cheapest, and by name when prices are equal
+SELECT * FROM logs ORDER BY id DESC LIMIT 10;	Sorts by id from largest and takes only the first 10, that is, the latest 10
+SELECT * FROM users ORDER BY id LIMIT 20 OFFSET 40;	Skips the first 40 (OFFSET) and takes 20. Page 3 with 20 per page
+SELECT DISTINCT city FROM users;	Gets the list of cities without duplicates (DISTINCT: each value only once)
+SELECT name AS user_name FROM users;	Gives the result column the alias user_name (AS: alias)
+SELECT COUNT(*) FROM users;	Counts the rows in users (the number of users)
+SELECT COUNT(*) FROM orders WHERE user_id = 2;	Counts the orders of the person whose user_id is 2 (tanaka, for example)
+SELECT COUNT(DISTINCT city) FROM users;	Counts how many different cities the users live in
+SELECT SUM(total) FROM orders WHERE created_at >= '2026-12-01';	Gets the total of orders since December 1, 2026 (the sales)
+SELECT AVG(score) FROM results WHERE subject = 'math';	Gets the average math score (AVG: average)
+SELECT MAX(score), MIN(score) FROM results;	Gets the highest (MAX) and lowest (MIN) scores together
+SELECT ROUND(AVG(price), 1) FROM products;	Rounds the average price to one decimal place (ROUND(value, digits))
+SELECT city, COUNT(*) FROM users GROUP BY city;	Groups by city (GROUP BY) and counts the people in each
+SELECT city, COUNT(*) AS n FROM users GROUP BY city ORDER BY n DESC;	Names the per-city count n and sorts from the largest
+SELECT user_id, SUM(total) FROM orders GROUP BY user_id HAVING SUM(total) > 10000;	Only users whose total is over 10,000 (HAVING: a condition after grouping)
+SELECT date(created_at), COUNT(*) FROM orders GROUP BY date(created_at);	Takes just the date from the date and time and counts orders per day
+SELECT strftime('%Y-%m', created_at) AS month, SUM(total) FROM orders GROUP BY month;	Turns the date and time into the form 2026-12 and gets the sales for each month
+SELECT u.name, o.total FROM orders o JOIN users u ON u.id = o.user_id;	Shows each order with the name of the person who placed it (JOIN links tables by the ON condition; o and u are short aliases)
+SELECT u.name, COUNT(o.id) FROM users u LEFT JOIN orders o ON o.user_id = u.id GROUP BY u.id;	Counts orders per person, including people with no orders (LEFT JOIN: keeps every row of the left table)
+SELECT * FROM users WHERE id NOT IN (SELECT user_id FROM orders);	Finds who has ordered with the SELECT in ( ) (a subquery) and gets everyone else
+SELECT * FROM products WHERE price > (SELECT AVG(price) FROM products);	Finds the average price first and gets the products that cost more
+SELECT * FROM users u WHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id);	Gets people who have at least one order (EXISTS: true if the inner SELECT returns any row)
+UPDATE users SET email = 'tanaka@example.jp' WHERE name = 'tanaka';	Changes tanaka's email address. Forget WHERE and everyone's is changed, so be careful
+UPDATE products SET price = price * 1.1 WHERE category = 'food';	Raises food prices to 1.1 times (10% more). The price on the right is the value before the change
+UPDATE users SET city = 'Nagoya', updated_at = CURRENT_TIMESTAMP WHERE id = 1;	Sets the city of id 1 (yamada) to Nagoya and records the update time too (commas for several columns)
+UPDATE tasks SET done = 1 WHERE due_date < date('now');	Marks tasks whose due date is before today as done (1)
+UPDATE users SET name = trim(name);	Removes extra spaces at both ends of everyone's name (trim: strips spaces at both ends)
+UPDATE orders SET status = 'cancelled' WHERE status = 'pending' AND created_at < datetime('now', '-7 days');	Cancels orders that have been pending for 7 days or more
+DELETE FROM users WHERE id = 10;	Deletes the row whose id is 10. Without WHERE every row is deleted, so be careful
+DELETE FROM logs WHERE created_at < datetime('now', '-30 days');	Deletes logs older than 30 days (datetime('now', '-30 days'): the date and time 30 days ago)
+DELETE FROM sessions;	Deletes every row in sessions (the table itself remains; use DROP TABLE to remove it)
+BEGIN;	Starts a transaction. Changes from here to COMMIT are treated as one unit
+COMMIT;	Confirms all the changes since BEGIN at once
+ROLLBACK;	Cancels all the changes since BEGIN (used when something fails partway)
+PRAGMA foreign_keys = ON;	Enforces foreign key (REFERENCES) rules. In SQLite this must be set on every connection
+PRAGMA table_info(users);	Lists the users columns with their names, types, NOT NULL status, defaults and more
+PRAGMA integrity_check;	Checks whether the database file is damaged (prints ok if there are no problems)
+PRAGMA journal_mode = WAL;	Switches the write mode to WAL, which makes reading and writing at the same time easier
+VACUUM;	Tidies up the space freed by deletions and makes the database file smaller
+EXPLAIN QUERY PLAN SELECT * FROM users WHERE email = 'yamada@example.com';	Shows how the SQL will be run. USING INDEX means an index is used
+SELECT name FROM sqlite_master WHERE type = 'table';	Gets the list of table names with SQL (sqlite_master is the database's catalog)
+SELECT sqlite_version();	Shows the version of SQLite in use
+SELECT datetime('now', 'localtime');	Shows the current date and time in local time (without 'localtime' it is UTC)
+SELECT name, length(name) FROM users;	Shows each name and its number of characters (length: character count)
+SELECT upper(name), lower(email) FROM users;	Shows names in uppercase (YAMADA) and email addresses in lowercase
+SELECT substr(phone, 1, 3) FROM users;	Takes 3 characters from the start of the phone number (substr(string, start, length))
+SELECT replace(phone, '-', '') FROM users;	Replaces the - in phone numbers with nothing, leaving only digits
+SELECT coalesce(nickname, name) FROM users;	Shows the nickname if there is one, otherwise the name if it is empty (NULL) (coalesce: the first non-empty value)
+SELECT name, CASE WHEN score >= 80 THEN 'A' WHEN score >= 60 THEN 'B' ELSE 'C' END FROM results;	Grades A for 80 or more, B for 60 or more, and C otherwise
+SELECT name || ' <' || email || '>' FROM users;	Joins strings into the form yamada <yamada@example.com> (|| concatenates strings)
+SELECT json_extract(data, '$.user.name') FROM events;	Takes the name inside user from the data column, which holds JSON strings ($ is the whole document)
+SELECT last_insert_rowid();	Gets the id of the row added by the last INSERT (used to attach related data to the new row)
+SELECT changes();	Checks how many rows the last UPDATE or DELETE changed
