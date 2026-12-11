@@ -57,6 +57,11 @@ make win-zip         # Windows 版の配布用 zip（64 ビット版・32 ビッ
 
 Windows 版のビルドには MinGW-w64（`brew install mingw-w64`）が、アイコンの作成には Pillow が必要です。
 
+## ライセンス
+
+[MIT ライセンス](LICENSE)です。付属の問題TXTも含みます。
+SQLite（third_party/sqlite）はパブリックドメインです。
+
 ## 作者
 
 watermark_hd — https://oldmac.policy-log.jp/
